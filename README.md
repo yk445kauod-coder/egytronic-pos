@@ -1,5 +1,11 @@
 # OpenEats
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=node.js&logoColor=white)
+![SvelteKit](https://img.shields.io/badge/Frontend-SvelteKit-FF3E00?logo=svelte&logoColor=white)
+![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
+![Docker](https://img.shields.io/badge/Deploy-Docker%20Compose-2496ED?logo=docker&logoColor=white)
+
 > **⚠️ Early work in progress.** OpenEats is under active development and not
 > production-ready. Expect missing features, rough edges, and breaking
 > changes without notice. Feedback and contributions are welcome.
@@ -154,3 +160,7 @@ This project is a work in progress. Known gaps include: live order status on
 the floor plan and KDS is not yet wired to persisted order state end-to-end,
 menu/ingredient/recipe management has no admin UI yet, and there's no
 automated test suite. Contributions and issue reports are welcome.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
