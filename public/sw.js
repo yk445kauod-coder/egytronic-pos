@@ -1,7 +1,7 @@
 // Offline shell: same-origin GET requests are served from cache first, falling back to the network.
 // The till has no server: all data is kept in the browser (IndexedDB), so nothing here talks to an API.
 // All paths are relative to this file, so the app works at the site root and under a subpath.
-const CACHE = 'egytronic-pos-v6';
+const CACHE = 'egytronic-pos-v7';
 const BASE = new URL('./', self.location.href);
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/i18n.js', 'js/store.js',
   'js/core/money.js', 'js/core/invoice.js', 'js/core/ids.js', 'js/core/tabs.js', 'js/core/auth.js',

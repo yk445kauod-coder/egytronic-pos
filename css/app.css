@@ -145,6 +145,59 @@ table.rows th, table.rows td { border-bottom: 1px solid var(--line); padding: 6p
 .kticket ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .kticket li { font-size: 15px; }
 .kticket .row { flex-wrap: wrap; }
+
+/* Sales screen (.sell only): bigger touch targets, clear product tiles, a readable cart and payment buttons */
+.sell button, .sell input, .sell select { min-height: 44px; }
+.sell button { border-radius: 10px; font-weight: 600; }
+.sell input[type="checkbox"] { min-height: 0; width: 24px; height: 24px; }
+.sell .cats { flex-wrap: wrap; overflow: visible; padding-bottom: 0; }
+.sell .cats button { border-radius: 999px; padding: 8px 16px; }
+.sell .cats button.on { box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+.sell .products input[type="search"] { min-height: 46px; font-size: 16px; }
+.sell .scanrow input { min-height: 48px; font-size: 18px; }
+.sell .scanrow button { min-width: 44px; }
+.sell .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.sell .tile.product { min-height: 92px; padding: 10px 8px; gap: 6px; border-radius: var(--radius); border-width: 1px; }
+.sell .tile.product:active { background: #e8f0fe; }
+.sell .product .pn { font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+.sell .product .pp { font-size: 17px; font-weight: 700; color: var(--brand); }
+.sell .empty { text-align: center; padding: 18px 12px; border: 1px dashed var(--line); border-radius: var(--radius); background: #fff; font-size: 15px; grid-column: 1 / -1; margin: 0; }
+.sell .cart { padding: 14px; }
+.sell .cart h3 { font-size: 20px; margin: 0 0 8px; }
+.sell .cart > .empty { margin: 8px 0; }
+.sell .line { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 8px; row-gap: 6px; padding: 10px 0; }
+.sell .line > input[type="checkbox"] { grid-column: 1; grid-row: 1; align-self: start; margin-top: 4px; }
+.sell .line .ln { grid-column: 2; grid-row: 1; font-size: 16px; }
+.sell .line .lt { grid-column: 3; grid-row: 1; font-size: 16px; align-self: start; }
+.sell .line .lctl { grid-column: 2 / 4; grid-row: 2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sell .line .qtyc { gap: 6px; }
+.sell .line .qtyc button { min-width: 44px; min-height: 44px; padding: 0 8px; font-size: 18px; }
+.sell .line .qtyc span { min-width: 30px; text-align: center; font-weight: 700; font-size: 16px; }
+.sell .line .disc { width: 76px; min-height: 44px; }
+.sell .line button.link { min-height: 44px; padding: 8px 6px; margin-inline-start: auto; }
+.sell .totals { font-size: 16px; gap: 6px 12px; }
+.sell [data-testid="cart-total"] { font-size: 22px; color: var(--brand); }
+.sell .inline { flex-wrap: wrap; }
+.sell .inline select { min-width: 0; }
+.sell .inline input { width: 110px; }
+.sell button.big { min-height: 60px; font-size: 20px; border-radius: 12px; margin-top: 10px; }
+.sell button.big:disabled { background: #cfd6df; border-color: #cfd6df; color: #4a5563; opacity: 1; }
+.sell .pay { border-top-width: 3px; }
+.sell .methods button { min-height: 52px; font-size: 16px; font-weight: 700; }
+.sell .pay input[data-input="payCalc"] { min-height: 52px; font-size: 20px; font-weight: 700; }
+.sell .pay .row button { min-height: 52px; font-size: 17px; font-weight: 700; }
+.sell .pay .row button.primary { flex: 1 1 160px; }
+.sell .pay .row button:not(.primary) { flex: 1 1 100px; }
+.sell .pay p { font-size: 17px; margin: 4px 0; }
+.sell #change-out { font-size: 20px; color: var(--ok); }
+
+/* Sales screen on tablet and desktop: products on one side, a fixed-width cart on the other */
+@media (min-width: 721px) {
+  .sell .split { grid-template-columns: minmax(0, 1fr) clamp(300px, 34vw, 420px); gap: 16px; }
+  .sell .cart { max-height: calc(100vh - 16px); overflow-y: auto; }
+  .sell .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+
 @media print {
   body.print-ticket * { visibility: hidden !important; }
   body.print-ticket .print-target, body.print-ticket .print-target * { visibility: visible !important; }

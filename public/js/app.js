@@ -263,7 +263,7 @@ function gridHtml() {
     .filter((p) => ui.cat === 'all' || p.category_id === ui.cat)
     .filter((p) => !q || `${p.name_en || ''} ${p.name_ar || ''}`.toLowerCase().includes(q) || p.barcode === ui.q.trim())
     .sort((a, b) => itemName(a).localeCompare(itemName(b)));
-  if (!prods.length) return `<p class="muted">${t('no_products')}</p>`;
+  if (!prods.length) return `<p class="muted empty">${t(q || ui.cat !== 'all' ? 'no_match' : 'no_products')}</p>`;
   return prods.map((p) => `<button class="tile product" data-act="addItem" data-id="${esc(p.id)}" data-testid="product-tile">
     <span class="pn">${esc(itemName(p))}</span><span class="pp">${egp(p.price)}</span></button>`).join('');
 }
@@ -276,7 +276,7 @@ function cartHtml() {
   const type = ui.invDisc?.type || 'pct';
   const tab = currentTab();
   return `<h3>${ui.tableId ? esc(tableName(ui.tableId)) : t('new_sale')}</h3>
-    ${lines.length === 0 ? `<p class="muted">${t('empty_order')}</p>` :
+    ${lines.length === 0 ? `<p class="muted empty">${t('empty_order')}</p>` :
       `<ul class="lines">${lines.map((l, i) => lineHtml(l, all.lines[i])).join('')}</ul>`}
     ${isCafe() && lines.length ? kitchenBarHtml(lines) : ''}
     <form data-form="invDisc" class="inline">
@@ -305,10 +305,12 @@ function lineHtml(l, pl) {
   const sel = ui.tableId ? `<input type="checkbox" data-change="sel" data-id="${esc(l.id)}" ${ui.selected.has(l.id) ? 'checked' : ''} aria-label="${t('pay_selected')}">` : '';
   return `<li class="line" data-testid="line">${sel}
     <div class="ln"><b>${esc(itemName(l))}</b> <span class="muted">${egp(pl.unit_price)}</span>${l.mods?.length ? `<div class="muted small">${esc(modsNames(l.mods))}</div>` : ''}${isCafe() && l.sent_ticket_id ? ` <span class="chip" data-testid="line-sent">${t('sent_kitchen')}</span>` : ''}</div>
-    <div class="qtyc"><button data-act="qty" data-id="${esc(l.id)}" data-d="-1" aria-label="-">-</button><span data-testid="line-qty">${l.qty}</span><button data-act="qty" data-id="${esc(l.id)}" data-d="1" aria-label="+">+</button></div>
-    <input class="disc" type="number" min="0" max="100" step="1" value="${l.discount ? l.discount.value / 100 : ''}" data-change="lineDisc" data-id="${esc(l.id)}" aria-label="${t('line_disc')}">
     <span class="lt">${egp(pl.total)}</span>
-    <button class="link" data-act="removeLine" data-id="${esc(l.id)}">${t('remove')}</button></li>`;
+    <div class="lctl">
+      <div class="qtyc"><button data-act="qty" data-id="${esc(l.id)}" data-d="-1" aria-label="-">-</button><span data-testid="line-qty">${l.qty}</span><button data-act="qty" data-id="${esc(l.id)}" data-d="1" aria-label="+">+</button></div>
+      <input class="disc" type="number" min="0" max="100" step="1" placeholder="%" value="${l.discount ? l.discount.value / 100 : ''}" data-change="lineDisc" data-id="${esc(l.id)}" aria-label="${t('line_disc')}">
+      <button class="link" data-act="removeLine" data-id="${esc(l.id)}">${t('remove')}</button>
+    </div></li>`;
 }
 
 function computeSettle(total) {
