@@ -29,7 +29,7 @@ The browser check uses the Chromium at `/usr/bin/chromium` (override with `CHROM
 
 ## Publish
 
-The contents of `public/` are the site. The site is published under the `/egytronic-pos/` path. Copy `public/` as it is; every path in the app is relative, so it works under a subpath.
+The site is the contents of `public/`. GitHub Pages serves the repository root (source: branch `main`, folder `/`), so the same files are copied to the root: `index.html`, `css/`, `js/`, `sw.js`, `manifest.webmanifest`. After any change in `public/`, copy it again with `cp -a public/. ./` and keep both in step. `.nojekyll` turns off Jekyll. Every path in the app is relative, so it works under the `/egytronic-pos/` subpath at https://yk445kauod-coder.github.io/egytronic-pos/.
 
 ## Server code (not used by the web build)
 

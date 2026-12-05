@@ -1,0 +1,11 @@
+{
+  "name": "Egytronic POS",
+  "short_name": "Egytronic",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#0b5cad",
+  "lang": "ar",
+  "dir": "auto",
+  "icons": []
+}
