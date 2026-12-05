@@ -1,7 +1,9 @@
 // Browser side of direct printing: WebUSB, Web Bluetooth and the local print bridge. Each one sends the
 // same ESC/POS bytes from core/escpos.js. Failures are PrintError with a short code; the screen turns the
 // code into a sentence, so no raw browser error text reaches the member.
-import { normalizeBridge, pickOutEndpoint } from './core/printer.js';
+import { normalizeBridge, pickOutEndpoint, paperDots } from './core/printer.js';
+import { rasterTargets, slipBytes } from './core/escpos.js';
+import { renderRows } from './raster-canvas.js';
 
 export class PrintError extends Error {
   constructor(code) {
@@ -129,6 +131,22 @@ async function sendBridge(bytes, cfg) {
   }
   if (res.status === 502) throw new PrintError('printer_unreachable');
   if (!res.ok) throw new PrintError('bridge_failed');
+}
+
+// Slip steps to printer bytes. Lines with Arabic (or every line, when the Arabic setting says so) are drawn
+// as pictures at the paper's width. A drawing failure gives a short code, never a text that prints "?".
+export async function slipFor(steps, cfg) {
+  const targets = rasterTargets(steps, cfg.arabic);
+  const images = {};
+  if (targets.length) {
+    const dots = paperDots(cfg.paper);
+    try {
+      for (const i of targets) images[i] = renderRows(steps[i], dots);
+    } catch {
+      throw new PrintError('raster_failed');
+    }
+  }
+  return slipBytes(steps, images);
 }
 
 // One entry point for every direct transport. The system dialog is not handled here.

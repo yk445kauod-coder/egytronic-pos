@@ -1,6 +1,10 @@
 // Screen text in English and Arabic. Arabic switches the page to right-to-left.
 const STR = {
   en: {
+    printer_paper: 'Paper width', printer_paper_80: '80 mm (576 dots)', printer_paper_58: '58 mm (384 dots)',
+    printer_arabic: 'Arabic text on the receipt', printer_arabic_auto: 'Automatic: pictures for lines with Arabic', printer_arabic_raster: 'Always pictures (whole receipt)', printer_arabic_text: 'Text only (Arabic shows as ?)',
+    printer_arabic_help: 'Arabic is drawn as a picture with a font from this device, then sent to the printer. Printers with no Arabic font need this.',
+    printer_err_raster: 'The Arabic text could not be drawn for printing. Try the Arabic setting "Always pictures" or check this device.',
     printer_title: 'Receipt printer', printer_untested: 'USB, Bluetooth, Wi-Fi/Ethernet bridge and cash drawer: not tested on a real printer yet.',
     printer_type: 'Printer type', printer_system: 'System print dialog (any printer)', printer_usb: 'USB printer (direct)', printer_bt: 'Bluetooth printer (direct)',
     printer_bridge: 'Wi-Fi or Ethernet printer (through the bridge)', printer_bridge_addr: 'Bridge address (this computer)',
@@ -72,6 +76,10 @@ const STR = {
     err_split: 'Cannot split these items.', err_transfer: 'Cannot move the tab.', err_money: 'The amounts are not valid.',
   },
   ar: {
+    printer_paper: 'عرض الورق', printer_paper_80: '80 مم (576 نقطة)', printer_paper_58: '58 مم (384 نقطة)',
+    printer_arabic: 'الكلام العربي في الإيصال', printer_arabic_auto: 'أوتوماتيك: صورة للسطور اللي فيها عربي', printer_arabic_raster: 'صورة دايمًا (الإيصال كله)', printer_arabic_text: 'نص بس (العربي هيطلع ؟)',
+    printer_arabic_help: 'العربي بيترسم صورة بخط من الجهاز ده، وبعدين بيتبعت للطابعة. الطابعات اللي مفيهاش خط عربي محتاجة الاختيار ده.',
+    printer_err_raster: 'مقدرناش نرسم الكلام العربي للطباعة. جرب اختيار "صورة دايمًا" أو اتأكد من الجهاز.',
     printer_title: 'طابعة الإيصالات', printer_untested: 'USB وBluetooth والجسر (واي فاي/إيثرنت) والدرج: لسه متجربوش على طابعة حقيقية.',
     printer_type: 'نوع الطابعة', printer_system: 'نافذة الطباعة العادية (أي طابعة)', printer_usb: 'طابعة USB (مباشرة)', printer_bt: 'طابعة Bluetooth (مباشرة)',
     printer_bridge: 'طابعة واي فاي أو إيثرنت (عن طريق الجسر)', printer_bridge_addr: 'عنوان الجسر على الجهاز ده',

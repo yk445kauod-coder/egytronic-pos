@@ -11,9 +11,9 @@ import {
 } from './core/cafe.js';
 import { normalizeCode, findByBarcode, barcodeTaken, cameraSupport, CAMERA_FORMATS } from './core/barcode.js';
 import { receiptModel, receiptHtml } from './core/receipt.js';
-import { receiptBytes, drawerBytes, testPageBytes } from './core/escpos.js';
-import { printerCfg, drawerWorks, browserSupport, normalizeBridge } from './core/printer.js';
-import { sendRaw, pairUsb, pairBluetooth, hasUsb, hasBluetooth, PrintError } from './printers.js';
+import { receiptSteps, drawerBytes, testPageSteps } from './core/escpos.js';
+import { printerCfg, drawerWorks, browserSupport, normalizeBridge, paperCols, ARABIC_MODES } from './core/printer.js';
+import { sendRaw, pairUsb, pairBluetooth, hasUsb, hasBluetooth, PrintError, slipFor } from './printers.js';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1126,7 +1126,7 @@ const PRINT_MSG = {
   pair_cancel: 'printer_err_cancel', no_usb: 'printer_unsupported', no_bt: 'printer_unsupported',
   usb_not_paired: 'printer_err_pair_first', bt_not_connected: 'printer_err_pair_first',
   bridge_bad: 'printer_err_bridge', bridge_down: 'printer_err_bridge',
-  printer_unreachable: 'printer_err_unreachable', no_direct: 'printer_need_direct',
+  printer_unreachable: 'printer_err_unreachable', no_direct: 'printer_need_direct', raster_failed: 'printer_err_raster',
 };
 
 function printerSettings() {
@@ -1145,7 +1145,7 @@ async function runPrint(makeBytes, okKey) {
     return render();
   }
   try {
-    await sendRaw(makeBytes(cfg), cfg);
+    await sendRaw(await makeBytes(cfg), cfg);
     ui.flash = okKey;
   } catch (e) {
     ui.flash = printerErrKey(e);
@@ -1164,6 +1164,9 @@ function printerCard() {
     <p class="muted" data-testid="printer-untested">${t('printer_untested')}</p>
     <label>${t('printer_type')}<select name="type" data-testid="printer-type">${types.map(([k, l]) => `<option value="${k}" ${cfg.type === k ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></label>
     <label>${t('printer_bridge_addr')}<input name="bridge" value="${esc(cfg.bridge)}" data-testid="printer-bridge"></label>
+    <label>${t('printer_paper')}<select name="paper" data-testid="printer-paper">${[[80, 'printer_paper_80'], [58, 'printer_paper_58']].map(([k, l]) => `<option value="${k}" ${cfg.paper === k ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></label>
+    <label>${t('printer_arabic')}<select name="arabic" data-testid="printer-arabic">${[['auto', 'printer_arabic_auto'], ['raster', 'printer_arabic_raster'], ['text', 'printer_arabic_text']].map(([k, l]) => `<option value="${k}" ${cfg.arabic === k ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></label>
+    <p class="muted">${t('printer_arabic_help')}</p>
     <label><input type="checkbox" name="drawer_on_receipt" ${cfg.drawerOnReceipt ? 'checked' : ''}> ${t('drawer_on_receipt')}</label>
     <p class="muted">${t('printer_help')}</p>
     ${blocked ? `<p class="flash" data-testid="printer-unsupported">${t('printer_unsupported')}</p>` : ''}
@@ -1279,7 +1282,8 @@ async function handleForm(form) {
         return render();
       }
       const cur = printerSettings();
-      await S.setMeta('printer', printerCfg({ ...cur, type, bridge: f.bridge.value, drawerOnReceipt: f.drawer_on_receipt.checked }));
+      const arabic = ARABIC_MODES.includes(f.arabic.value) ? f.arabic.value : 'auto';
+      await S.setMeta('printer', printerCfg({ ...cur, type, bridge: f.bridge.value, drawerOnReceipt: f.drawer_on_receipt.checked, paper: f.paper.value, arabic }));
       ui.flash = 'printer_saved';
       return render();
     }
@@ -1444,7 +1448,7 @@ const actions = {
     const cfg = printerSettings();
     // A direct printer gets the 80 mm slip; the A4 invoice and the system dialog use the browser print.
     if (inv && drawerWorks(cfg.type) && ui.receiptStyle !== 'invoice') {
-      await runPrint((c) => receiptBytes(inv, shop(), { drawer: c.drawerOnReceipt }), 'printer_print_ok');
+      await runPrint((c) => slipFor(receiptSteps(inv, shop(), { drawer: c.drawerOnReceipt, cols: paperCols(c.paper) }), c), 'printer_print_ok');
       return;
     }
     window.print();
@@ -1470,7 +1474,7 @@ const actions = {
     render();
   },
   printerTest() {
-    runPrint(() => testPageBytes(shop().name_en || 'Egytronic POS', new Date().toLocaleString('en-GB')), 'printer_test_ok');
+    runPrint((c) => slipFor(testPageSteps(shop().name_en || 'Egytronic POS', new Date().toLocaleString('en-GB'), paperCols(c.paper)), c), 'printer_test_ok');
   },
   drawerTest() {
     runPrint(() => drawerBytes(2), 'drawer_test_ok');

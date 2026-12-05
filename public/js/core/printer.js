@@ -9,6 +9,17 @@ export function drawerWorks(type) {
   return DIRECT.includes(type);
 }
 
+// Paper width of the receipt printer: 80 mm or 58 mm. Anything else is 80 mm.
+export const PAPERS = [80, 58];
+export const paperOf = (v) => (Number(v) === 58 ? 58 : 80);
+// Text columns in the default font, and printable dots for a bitmap line, for each paper width.
+export const paperCols = (paper) => (paperOf(paper) === 58 ? 32 : 48);
+export const paperDots = (paper) => (paperOf(paper) === 58 ? 384 : 576);
+
+// Arabic lines: "auto" draws only the lines that have Arabic, "raster" draws the whole receipt as
+// pictures, "text" sends plain text only (Arabic letters then print as "?").
+export const ARABIC_MODES = ['auto', 'raster', 'text'];
+
 // The bridge must run on this device: plain http to 127.0.0.1 or localhost with a port.
 // Anything else gives null.
 export function normalizeBridge(raw) {
@@ -35,6 +46,8 @@ export function printerCfg(raw = {}) {
     type: TYPES.includes(r.type) ? r.type : 'system',
     bridge: normalizeBridge(r.bridge) || DEFAULT_BRIDGE,
     drawerOnReceipt: r.drawerOnReceipt === true,
+    paper: paperOf(r.paper),
+    arabic: ARABIC_MODES.includes(r.arabic) ? r.arabic : 'auto',
     usb,
     bt,
   };
