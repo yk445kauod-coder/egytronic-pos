@@ -140,7 +140,7 @@ function createGuestPaymentsRouter(db) {
     if (total > remainingOwed + 0.02) {
       return res
         .status(400)
-        .json({ error: `total exceeds the remaining amount owed on these orders ($${remainingOwed.toFixed(2)})` });
+        .json({ error: `total exceeds the remaining amount owed on these orders (EGP ${remainingOwed.toFixed(2)})` });
     }
 
     // The server who gets credit for the tip is whoever served the table,

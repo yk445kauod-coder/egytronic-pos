@@ -115,7 +115,7 @@ function createReportsRouter(db) {
   // report/read endpoint (checkout needs tax_rate, kitchen needs orders).
   router.get('/dashboard', requireAuth, (req, res) => {
     const rangeKey = VALID_RANGES.includes(req.query.range) ? req.query.range : 'week';
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
 
     const { start, end, prevStart, prevEnd } = resolveRange(rangeKey, tz);
     const startSql = toSqlTimestamp(start);
@@ -339,7 +339,7 @@ function createReportsRouter(db) {
   // Daily Sales Summary — gross/net revenue, tax, and sales split by
   // Food/Liquor/Wine/Beer/Uncategorized for a single business day.
   router.get('/daily-sales-summary', requireAuth, (req, res) => {
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const date = typeof req.query.date === 'string' && req.query.date.trim() !== '' ? req.query.date : null;
     const start = date ? DateTime.fromISO(date, { zone: tz }).startOf('day') : DateTime.now().setZone(tz).startOf('day');
     if (!start.isValid) {
@@ -380,7 +380,7 @@ function createReportsRouter(db) {
   // row) are invisible to this report.
   router.get('/tender-reconciliation', requireAuth, (req, res) => {
     const rangeKey = VALID_RANGES.includes(req.query.range) ? req.query.range : 'today';
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const { start, end } = resolveRange(rangeKey, tz);
     const row = tenderReconciliationQuery.get(toSqlTimestamp(start), toSqlTimestamp(end));
     res.json({ range: { key: rangeKey, start: start.toUTC().toISO(), end: end.toUTC().toISO() }, ...row });
@@ -390,7 +390,7 @@ function createReportsRouter(db) {
   // today/week/month range) so a manager can pull, say, last Tuesday's tip
   // totals for a specific payout without it being buried in a week average.
   router.get('/tips-by-server', requireAuth, (req, res) => {
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const date = typeof req.query.date === 'string' && req.query.date.trim() !== '' ? req.query.date : null;
     const start = date ? DateTime.fromISO(date, { zone: tz }).startOf('day') : DateTime.now().setZone(tz).startOf('day');
     if (!start.isValid) {
@@ -415,7 +415,7 @@ function createReportsRouter(db) {
   // the period.
   router.get('/product-mix', requireAuth, (req, res) => {
     const rangeKey = VALID_RANGES.includes(req.query.range) ? req.query.range : 'week';
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const { start, end } = resolveRange(rangeKey, tz);
     const rows = pMixQuery.all(toSqlTimestamp(start), toSqlTimestamp(end));
     const totalSales = rows.reduce((sum, r) => sum + r.sold * r.price, 0);
@@ -437,7 +437,7 @@ function createReportsRouter(db) {
   // period, with who initiated and who authorized it.
   router.get('/voids-comps-discounts', requireAuth, (req, res) => {
     const rangeKey = VALID_RANGES.includes(req.query.range) ? req.query.range : 'week';
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const { start, end } = resolveRange(rangeKey, tz);
     const startSql = toSqlTimestamp(start);
     const endSql = toSqlTimestamp(end);
@@ -450,7 +450,7 @@ function createReportsRouter(db) {
   // Weekly Flash Report — a fast, approximate P&L snapshot (not a full
   // statement) to track trend, not for tax/accounting purposes.
   router.get('/weekly-flash-pnl', requireAuth, (req, res) => {
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const { start, end } = resolveRange('week', tz);
     const startSql = toSqlTimestamp(start);
     const endSql = toSqlTimestamp(end);
@@ -478,7 +478,7 @@ function createReportsRouter(db) {
   // slightly skew historical variance value.
   router.get('/cogs-variance', requireAuth, (req, res) => {
     const rangeKey = VALID_RANGES.includes(req.query.range) ? req.query.range : 'month';
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const { start, end } = resolveRange(rangeKey, tz);
     const rows = inventoryVarianceQuery.all(toSqlTimestamp(start), toSqlTimestamp(end));
     const totalVarianceValue = rows.reduce((sum, r) => sum + r.varianceValue, 0);
@@ -508,7 +508,7 @@ function createReportsRouter(db) {
   // those here would be a fabricated, not derived, figure.
   router.get('/sales-summary', requireAuth, (req, res) => {
     const rangeKey = ['month', 'year'].includes(req.query.range) ? req.query.range : 'month';
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const { start, end } = resolveRange(rangeKey, tz);
     const startSql = toSqlTimestamp(start);
     const endSql = toSqlTimestamp(end);
@@ -539,7 +539,7 @@ function createReportsRouter(db) {
   // outlier sellers can't drag every other item into the same bucket).
   router.get('/menu-engineering', requireAuth, (req, res) => {
     const rangeKey = VALID_RANGES.includes(req.query.range) ? req.query.range : 'month';
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const { start, end } = resolveRange(rangeKey, tz);
     const rows = pMixQuery
       .all(toSqlTimestamp(start), toSqlTimestamp(end))
@@ -575,7 +575,7 @@ function createReportsRouter(db) {
   // uses).
   router.get('/yoy', requireAuth, (req, res) => {
     const rangeKey = ['month', 'year'].includes(req.query.range) ? req.query.range : 'year';
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const { start, end } = resolveRange(rangeKey, tz);
     const priorStart = start.minus({ years: 1 });
     const priorEnd = end.minus({ years: 1 });
@@ -601,7 +601,7 @@ function createReportsRouter(db) {
   // onShiftNow, priced at $0 since their hours aren't final yet.
   router.get('/labor-cost', requireAuth, (req, res) => {
     const rangeKey = VALID_RANGES.includes(req.query.range) ? req.query.range : 'week';
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const { start, end } = resolveRange(rangeKey, tz);
     const startSql = toSqlTimestamp(start);
     const endSql = toSqlTimestamp(end);
@@ -653,7 +653,7 @@ function createReportsRouter(db) {
   // comparison.
   router.get('/labor-variance', requireAuth, (req, res) => {
     const rangeKey = VALID_RANGES.includes(req.query.range) ? req.query.range : 'week';
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const { start, end } = resolveRange(rangeKey, tz);
     const startSql = toSqlTimestamp(start);
     const endSql = toSqlTimestamp(end);
@@ -700,7 +700,7 @@ function createReportsRouter(db) {
       byEmployee,
       note:
         missingRateHours > 0.005
-          ? `${missingRateHours.toFixed(2)} hour(s) have no wage rate on file as of their date and are priced at $0.`
+          ? `${missingRateHours.toFixed(2)} hour(s) have no wage rate on file as of their date and are priced at EGP 0.`
           : null,
       totalScheduledHours: byEmployee.reduce((sum, e) => sum + e.scheduledHours, 0),
       totalActualHours: byEmployee.reduce((sum, e) => sum + e.actualHours, 0),
@@ -714,7 +714,7 @@ function createReportsRouter(db) {
   // service pickup speed, not kitchen/bar prep speed.
   router.get('/order-efficiency', requireAuth, (req, res) => {
     const rangeKey = VALID_RANGES.includes(req.query.range) ? req.query.range : 'week';
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const { start, end } = resolveRange(rangeKey, tz);
     const startSql = toSqlTimestamp(start);
     const endSql = toSqlTimestamp(end);
@@ -759,7 +759,7 @@ function createReportsRouter(db) {
   // the requested date on demand, so this never needs a separate "close the
   // books" admin action or cron job.
   router.get('/balance-sheet', requireAuth, (req, res) => {
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const date = typeof req.query.date === 'string' && req.query.date.trim() !== '' ? req.query.date : DateTime.now().setZone(tz).toISODate();
     if (!DateTime.fromISO(date).isValid) {
       return res.status(400).json({ error: 'date must be a valid YYYY-MM-DD date' });
@@ -771,7 +771,7 @@ function createReportsRouter(db) {
   // window ending today, matching the convention every other report uses.
   router.get('/cash-flow', requireAuth, (req, res) => {
     const rangeKey = ['month', 'year'].includes(req.query.range) ? req.query.range : 'month';
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     const { start, end } = resolveRange(rangeKey, tz);
     res.json(getCashFlow(start.toISODate(), end.toISODate()));
   });

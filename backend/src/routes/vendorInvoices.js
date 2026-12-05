@@ -20,7 +20,7 @@ function createVendorInvoicesRouter(db) {
   // the wrong business day near midnight, silently excluding the payment
   // entry from a same-day Balance Sheet snapshot.
   function todayDate() {
-    const tz = getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    const tz = getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
     return DateTime.now().setZone(tz).toISODate();
   }
 

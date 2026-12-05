@@ -134,7 +134,7 @@ function createLedgerHelper(db) {
 
   const getSetting = db.prepare('SELECT value FROM settings WHERE key = ?');
   function getTz() {
-    return getSetting.get('restaurant_timezone')?.value || 'America/Chicago';
+    return getSetting.get('restaurant_timezone')?.value || 'Africa/Cairo';
   }
   function toSqlTimestamp(dt) {
     return dt.toUTC().toFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");

@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 
 /**
  * Opens (creating if necessary) the SQLite database at `dbPath`, applies the
- * OpenEats schema, and returns the open connection for the caller to reuse.
+ * Egytronic schema, and returns the open connection for the caller to reuse.
  */
 function initDb(dbPath) {
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -516,20 +516,21 @@ function seedChartOfAccounts(db) {
 function seedDefaults(db) {
   const { n: userCount } = db.prepare('SELECT COUNT(*) AS n FROM users').get();
   if (userCount === 0) {
-    const bootstrapPin = process.env.BOOTSTRAP_ADMIN_PIN || '1234';
+    const bootstrapPin = process.env.BOOTSTRAP_ADMIN_PIN;
+    if (!bootstrapPin) {
+      throw new Error('BOOTSTRAP_ADMIN_PIN must be set for the first boot (it creates the admin account).');
+    }
     db.prepare('INSERT INTO users (name, role, pin_hash, active) VALUES (?, ?, ?, 1)').run(
       'Admin',
       'admin',
       bcrypt.hashSync(bootstrapPin, 10)
     );
-    console.log(
-      `[seed] Created default admin user with PIN ${bootstrapPin} — change this immediately after first login.`
-    );
+    console.log('[seed] Created the first admin account from BOOTSTRAP_ADMIN_PIN. Change the PIN after first sign-in.');
   }
 
   const settingDefaults = {
-    tax_rate: String(process.env.TAX_RATE ?? '0.0825'),
-    restaurant_name: 'El Camión',
+    tax_rate: String(process.env.TAX_RATE ?? '0.14'),
+    restaurant_name: 'Egytronic',
     idle_timeout_minutes: '15',
     // Lets a business without dine-in seating (e.g. a food truck) turn that
     // order type off entirely; at least one must stay enabled (enforced in
@@ -552,7 +553,7 @@ function seedDefaults(db) {
     cc_fee_percent: '0',
     ticket_footer_paid: 'Thank you!',
     ticket_footer_unpaid: 'Please pay at the counter',
-    restaurant_timezone: 'America/Chicago',
+    restaurant_timezone: 'Africa/Cairo',
   };
   const insertSettingIfMissing = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
   for (const [key, value] of Object.entries(settingDefaults)) {
@@ -622,27 +623,23 @@ function seedDefaults(db) {
 
   const { n: menuItemCount } = db.prepare('SELECT COUNT(*) AS n FROM menu_items').get();
   if (menuItemCount === 0) {
+    // Sample EGP menu for a first run. Prices are placeholders: edit them in Admin -> Menu.
     const seedMenuItems = [
-      { name: 'Al Pastor', category: 'Tacos', retail_price: 3.75 },
-      { name: 'Carnitas', category: 'Tacos', retail_price: 3.75 },
-      { name: 'Barbacoa', category: 'Tacos', retail_price: 4.25 },
-      { name: 'Pollo Asado', category: 'Tacos', retail_price: 3.5 },
-      { name: 'Pescado', category: 'Tacos', retail_price: 4.5 },
-      { name: 'Nopales', category: 'Tacos', retail_price: 3.25 },
-      { name: 'Chorizo', category: 'Tacos', retail_price: 3.75 },
-      { name: 'Veggie', category: 'Tacos', retail_price: 3.25 },
-      { name: 'Al Pastor Burrito', category: 'Burritos', retail_price: 8.5 },
-      { name: 'Carnitas Burrito', category: 'Burritos', retail_price: 8.5 },
-      { name: 'Veggie Burrito', category: 'Burritos', retail_price: 7.75 },
-      { name: 'Chips & Guac', category: 'Sides', retail_price: 5.5 },
-      { name: 'Chips & Salsa', category: 'Sides', retail_price: 3.5 },
-      { name: 'Elote', category: 'Sides', retail_price: 4.0 },
-      { name: 'Horchata', category: 'Drinks', retail_price: 3.0 },
-      { name: 'Jarritos', category: 'Drinks', retail_price: 2.5 },
-      { name: 'Agua Fresca', category: 'Drinks', retail_price: 3.0 },
-      { name: 'Salsa Verde', category: 'Salsas', retail_price: 0.75 },
-      { name: 'Salsa Roja', category: 'Salsas', retail_price: 0.75 },
-      { name: 'Pico de Gallo', category: 'Salsas', retail_price: 0.75 },
+      { name: 'Koshary Regular', category: 'Mains', retail_price: 45 },
+      { name: 'Koshary Large', category: 'Mains', retail_price: 60 },
+      { name: 'Ful Medames', category: 'Mains', retail_price: 35 },
+      { name: 'Taameya Sandwich', category: 'Sandwiches', retail_price: 30 },
+      { name: 'Hawawshi', category: 'Sandwiches', retail_price: 55 },
+      { name: 'Chicken Shawarma Sandwich', category: 'Sandwiches', retail_price: 60 },
+      { name: 'Fries', category: 'Sides', retail_price: 25 },
+      { name: 'Baba Ghanoush', category: 'Sides', retail_price: 30 },
+      { name: 'Tahini Salad', category: 'Sides', retail_price: 20 },
+      { name: 'Mango Juice', category: 'Drinks', retail_price: 35 },
+      { name: 'Karkade', category: 'Drinks', retail_price: 25 },
+      { name: 'Mint Lemonade', category: 'Drinks', retail_price: 30 },
+      { name: 'Turkish Coffee', category: 'Drinks', retail_price: 20 },
+      { name: 'Om Ali', category: 'Sweets', retail_price: 60 },
+      { name: 'Basbousa', category: 'Sweets', retail_price: 35 },
     ];
     const insertMenuItem = db.prepare(
       'INSERT INTO menu_items (name, category, retail_price, active) VALUES (@name, @category, @retail_price, 1)'

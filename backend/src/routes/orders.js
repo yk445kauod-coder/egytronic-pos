@@ -174,7 +174,7 @@ function createOrdersRouter(db) {
 
     // Read at request time (not cached at boot) so admin edits via
     // /admin/settings apply immediately, without a backend restart.
-    const taxRate = Number(getTaxRate.get()?.value ?? 0.0825);
+    const taxRate = Number(getTaxRate.get()?.value ?? 0.14);
     const tax = subtotal * taxRate;
     const total = subtotal + tax;
 
@@ -417,7 +417,7 @@ function createOrdersRouter(db) {
     if (alreadyAdjusted + amount > lineTotal + 0.01) {
       return res
         .status(400)
-        .json({ error: `amount exceeds this line's remaining adjustable total ($${(lineTotal - alreadyAdjusted).toFixed(2)})` });
+        .json({ error: `amount exceeds this line's remaining adjustable total (EGP ${(lineTotal - alreadyAdjusted).toFixed(2)})` });
     }
 
     const manager = resolveManagerApproval(req, res);
@@ -465,7 +465,7 @@ function createOrdersRouter(db) {
     if (alreadyAdjusted + amount > order.total + 0.01) {
       return res
         .status(400)
-        .json({ error: `amount exceeds this order's remaining adjustable total ($${(order.total - alreadyAdjusted).toFixed(2)})` });
+        .json({ error: `amount exceeds this order's remaining adjustable total (EGP ${(order.total - alreadyAdjusted).toFixed(2)})` });
     }
 
     const manager = resolveManagerApproval(req, res);

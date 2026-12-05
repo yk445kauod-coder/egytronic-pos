@@ -1,7 +1,7 @@
 {
-  "name": "openeats-backend",
+  "name": "egytronic-pos-backend",
   "version": "0.1.0",
-  "description": "OpenEats POS backend API (Express + SQLite)",
+  "description": "Egytronic POS backend API (Express + SQLite)",
   "type": "commonjs",
   "main": "src/index.js",
   "scripts": {

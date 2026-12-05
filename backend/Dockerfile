@@ -1,4 +1,4 @@
-# --- OpenEats backend: Express + SQLite (better-sqlite3) ---
+# --- Egytronic backend: Express + SQLite (better-sqlite3) ---
 FROM node:20-alpine
 
 WORKDIR /app

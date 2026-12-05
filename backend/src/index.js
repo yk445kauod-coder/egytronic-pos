@@ -23,7 +23,7 @@ const { createTimeClockRouter } = require('./routes/timeClock');
 const { createSchedulesRouter } = require('./routes/schedules');
 
 const PORT = process.env.PORT || 3000;
-const DB_PATH = process.env.DB_PATH || './data/openeats.db';
+const DB_PATH = process.env.DB_PATH || './data/egytronic.db';
 
 if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET must be set — refusing to start with no way to sign staff sign-in tokens.');
@@ -61,5 +61,5 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`OpenEats backend listening on port ${PORT}`);
+  console.log(`Egytronic backend listening on port ${PORT}`);
 });
