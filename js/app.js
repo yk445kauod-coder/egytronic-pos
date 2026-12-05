@@ -5,6 +5,12 @@ import { priceLines, businessDate, summarize, toCsv } from './core/invoice.js';
 import { backupFileName } from './core/backup.js';
 import { settle, refundQuote, refundedByLine, PosError } from './core/money.js';
 import { openTabs, openTabsByTable, transferTab, transferWaiter, mergeTabs, splitEqually } from './core/tabs.js';
+import {
+  modeOf, checkModifiers, unitPriceWith, modKey, unsentLines, buildTicket,
+  nextTicketStatus, orderStatus, GROUPS, GROUP_KIND, TICKET_STATES,
+} from './core/cafe.js';
+import { normalizeCode, findByBarcode, barcodeTaken, cameraSupport, CAMERA_FORMATS } from './core/barcode.js';
+import { receiptModel, receiptHtml } from './core/receipt.js';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -34,18 +40,29 @@ const ERR_KEY = {
   no_table: 'no_free_table', same_table: 'err_transfer', tab_not_open: 'err_transfer', same_tab: 'err_transfer',
   no_staff: 'err_transfer', bad_discount: 'err_money', bad_name: 'bad_name', bad_role: 'bad_role',
   bad_pin: 'bad_pin', bad_login: 'wrong_pin', too_many_attempts: 'too_many', already_set_up: 'err_generic',
-  bad_backup: 'bad_backup', last_admin: 'last_admin',
+  bad_backup: 'bad_backup', last_admin: 'last_admin', bad_option: 'err_option', bad_price: 'err_money',
+  empty_ticket: 'err_ticket', bad_ticket_no: 'err_ticket', bad_status: 'err_ticket', already_served: 'err_ticket',
+  bad_barcode: 'err_barcode',
 };
 const errKey = (e) => (e instanceof PosError ? ERR_KEY[e.code] || 'err_generic' : 'err_generic');
 
 const ui = {
   screen: 'sell', tableId: null, cart: [], selected: new Set(), invDisc: null, cat: 'all', q: '',
-  payOpen: false, payMethod: 'cash', cashIn: '', cardIn: '', payTotal: 0, receipt: null,
+  payOpen: false, payMethod: 'cash', cashIn: '', cardIn: '', payTotal: 0, receipt: null, receiptStyle: 'plain',
   openInvoice: null, invQ: '', invStatus: 'all', invFrom: '', invTo: '', report: null,
   reportFrom: today(), reportTo: today(), editProduct: null, editCategory: null, editTable: null,
   editStaff: '', adminTab: 'products', pin: '', loginStaff: null, staffName: '',
   flash: null, setupNeeded: false, staffList: [],
+  pick: null, pickMods: [], printId: null, camera: false, camNote: null, scanFocus: false,
 };
+
+const groupOf = (m) => (GROUP_KIND[m.group] ? m.group : 'other');
+const deltaText = (d) => (d ? `${d > 0 ? '+' : ''}${num2(d)}` : '');
+const slimMod = (m) => ({ id: m.id, group: groupOf(m), name_en: m.name_en || '', name_ar: m.name_ar || '', price_delta: m.price_delta || 0 });
+const modsNames = (mods) => (mods || []).map((m) => itemName(m)).filter(Boolean).join(', ');
+const isCafe = () => modeOf(shop()) === 'cafe';
+// Tables are used in retail too. Café mode can turn them off for counter-only sales.
+const tablesOn = (s = shop()) => modeOf(s) !== 'cafe' || s.table_service !== false;
 
 function currentTab() {
   if (!ui.tableId) return null;
@@ -97,12 +114,19 @@ function updateStatus() {
 function render() {
   const app = $('#app');
   app.innerHTML = S.state.session ? shell(view()) : `<main class="main login">${flashHtml()}${loginView()}</main>`;
+  attachCamera();
+  if (ui.scanFocus) {
+    ui.scanFocus = false;
+    $('[data-testid="scan-input"]')?.focus();
+  }
 }
 
 function shell(content) {
-  const navs = ['sell', 'tables', 'invoices', 'shift', 'reports'];
+  const navs = ['sell'];
+  if (isCafe()) navs.push('kitchen');
+  navs.push('tables', 'invoices', 'shift', 'reports');
   if (isAdmin()) navs.push('admin');
-  const labels = { sell: 'nav_sell', tables: 'nav_tables', invoices: 'nav_invoices', shift: 'nav_shifts', reports: 'nav_reports', admin: 'nav_admin' };
+  const labels = { sell: 'nav_sell', kitchen: 'nav_kitchen', tables: 'nav_tables', invoices: 'nav_invoices', shift: 'nav_shifts', reports: 'nav_reports', admin: 'nav_admin' };
   return `<header class="top">
     <div class="brand">${t('app')}</div>
     <div id="status" class="status" data-testid="status">${statusText()}</div>
@@ -116,6 +140,7 @@ function shell(content) {
 
 function view() {
   switch (ui.screen) {
+    case 'kitchen': return isCafe() ? kitchenView() : sellView();
     case 'tables': return tablesView();
     case 'invoices': return ui.openInvoice ? invDetail() : invoicesView();
     case 'receipt': return receiptView();
@@ -188,12 +213,19 @@ function sellView() {
   }).join('');
   return `<div class="sell">
     <div class="bar">
-      <label>${t('table')}<select data-change="pickTable" data-testid="table-select"><option value="">${t('no_table')}</option>${tableOpts}</select></label>
-      ${tab ? tabActions(tab, tables) : ''}
+      ${tablesOn() ? `<label>${t('table')}<select data-change="pickTable" data-testid="table-select"><option value="">${t('no_table')}</option>${tableOpts}</select></label>` : ''}
+      ${tab && tablesOn() ? tabActions(tab, tables) : ''}
     </div>
     <div class="split">
       <section class="products">
         <div class="cats">${catButtons()}</div>
+        ${ui.pick ? pickHtml() : ''}
+        <div class="scanrow">
+          <input data-input="scan" data-testid="scan-input" type="text" autocomplete="off" placeholder="${t('scan_ph')}" aria-label="${t('scan_ph')}">
+          <button data-act="cameraStart" data-testid="camera-scan">${t('camera_scan')}</button>
+        </div>
+        <p class="muted small" data-testid="scan-help">${t('scan_help')}</p>
+        ${ui.camera ? cameraHtml() : ''}
         <input data-input="search" data-testid="search" type="search" placeholder="${t('search_ph')}" value="${esc(ui.q)}">
         <div id="grid" class="grid products-grid">${gridHtml()}</div>
       </section>
@@ -243,6 +275,7 @@ function cartHtml() {
   return `<h3>${ui.tableId ? esc(tableName(ui.tableId)) : t('new_sale')}</h3>
     ${lines.length === 0 ? `<p class="muted">${t('empty_order')}</p>` :
       `<ul class="lines">${lines.map((l, i) => lineHtml(l, all.lines[i])).join('')}</ul>`}
+    ${isCafe() && lines.length ? kitchenBarHtml(lines) : ''}
     <form data-form="invDisc" class="inline">
       <select name="type"><option value="pct" ${type === 'pct' ? 'selected' : ''}>${t('disc_pct')}</option><option value="fixed" ${type === 'fixed' ? 'selected' : ''}>${t('disc_fixed')}</option></select>
       <input name="value" inputmode="decimal" value="${discVal}" placeholder="0" aria-label="${t('invoice_disc')}">
@@ -268,7 +301,7 @@ function payPreview() {
 function lineHtml(l, pl) {
   const sel = ui.tableId ? `<input type="checkbox" data-change="sel" data-id="${esc(l.id)}" ${ui.selected.has(l.id) ? 'checked' : ''} aria-label="${t('pay_selected')}">` : '';
   return `<li class="line" data-testid="line">${sel}
-    <div class="ln"><b>${esc(itemName(l))}</b> <span class="muted">${egp(pl.unit_price)}</span></div>
+    <div class="ln"><b>${esc(itemName(l))}</b> <span class="muted">${egp(pl.unit_price)}</span>${l.mods?.length ? `<div class="muted small">${esc(modsNames(l.mods))}</div>` : ''}${isCafe() && l.sent_ticket_id ? ` <span class="chip" data-testid="line-sent">${t('sent_kitchen')}</span>` : ''}</div>
     <div class="qtyc"><button data-act="qty" data-id="${esc(l.id)}" data-d="-1" aria-label="-">-</button><span data-testid="line-qty">${l.qty}</span><button data-act="qty" data-id="${esc(l.id)}" data-d="1" aria-label="+">+</button></div>
     <input class="disc" type="number" min="0" max="100" step="1" value="${l.discount ? l.discount.value / 100 : ''}" data-change="lineDisc" data-id="${esc(l.id)}" aria-label="${t('line_disc')}">
     <span class="lt">${egp(pl.total)}</span>
@@ -315,13 +348,30 @@ function splitOut(n) {
   return splitEqually(ui.payTotal, k).map(num2).join(' + ');
 }
 
-function addItem(pid) {
+// mods: null means "not chosen yet". In café mode a product with options opens the picker first.
+function addItem(pid, mods = null) {
   const p = S.get('products', pid);
   if (!p) return;
+  if (mods === null && isCafe() && (p.options || []).length) {
+    ui.pick = pid;
+    ui.pickMods = [];
+    return render();
+  }
+  const chosen = mods || [];
+  let unit;
+  try {
+    unit = unitPriceWith(p.price, chosen);
+  } catch (e) {
+    ui.flash = errKey(e);
+    return render();
+  }
   const lines = currentLines();
-  const same = lines.find((l) => l.product_id === pid && !l.discount);
+  const same = lines.find((l) => l.product_id === pid && !l.discount && !l.sent_ticket_id && modKey(l.mods) === modKey(chosen));
   if (same) return changeQty(same.id, 1);
-  const base = { product_id: pid, name_ar: p.name_ar || '', name_en: p.name_en || '', unit_price: p.price, qty: 1, tax_rate: p.tax_rate || 0, discount: null };
+  const base = {
+    product_id: pid, name_ar: p.name_ar || '', name_en: p.name_en || '', unit_price: unit, qty: 1,
+    tax_rate: p.tax_rate || 0, discount: null, mods: chosen.map(slimMod),
+  };
   if (!ui.tableId) {
     ui.cart.push({ ...base, id: crypto.randomUUID() });
     render();
@@ -336,6 +386,259 @@ function addItem(pid) {
     await S.save(S.make('tab_lines', { ...base, tab_id: tab.id, paid: 0 }));
     render();
   })();
+}
+
+// ---------- barcode: scanner box (USB scanners type the code and press Enter) and the camera ----------
+let camStream = null;
+let camTimer = null;
+
+// One code from the scanner box or the camera: add the product, or say why not.
+function scanCode(raw) {
+  ui.scanFocus = true;
+  let code;
+  try {
+    code = normalizeCode(raw);
+  } catch (e) {
+    ui.flash = errKey(e);
+    return render();
+  }
+  if (!code) return render();
+  const p = findByBarcode(S.all('products'), code);
+  if (!p) {
+    ui.flash = 'scan_not_found';
+    return render();
+  }
+  if (p.active === 0) {
+    ui.flash = 'scan_inactive';
+    return render();
+  }
+  ui.q = '';
+  addItem(p.id);
+}
+
+function cameraHtml() {
+  return `<div class="card stack camera" data-testid="camera-panel">
+    ${ui.camNote ? '' : '<video data-testid="camera-video" playsinline muted autoplay></video>'}
+    <p class="muted" data-testid="camera-status">${t(ui.camNote || 'camera_help')}</p>
+    <div class="row"><button data-act="cameraStop" data-testid="camera-stop">${t('close')}</button></div>
+  </div>`;
+}
+
+// Opens the camera panel. Without the barcode reader or a camera it says so instead of starting.
+function cameraStart() {
+  const support = cameraSupport({ BarcodeDetector: window.BarcodeDetector, mediaDevices: navigator.mediaDevices });
+  ui.camera = true;
+  ui.camNote = support === 'ok' ? null : support === 'no_detector' ? 'camera_unsupported' : 'camera_no_camera';
+  render();
+  if (support === 'ok') openCamera();
+}
+
+async function openCamera() {
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch (e) {
+    camStream = null;
+    ui.camNote = 'camera_denied';
+    return render();
+  }
+  let detector;
+  try {
+    detector = new window.BarcodeDetector({ formats: CAMERA_FORMATS });
+  } catch (e) {
+    detector = new window.BarcodeDetector();
+  }
+  ui.camNote = null;
+  render();
+  const tick = async () => {
+    if (!camStream || !document.querySelector('[data-testid="camera-video"]')) return;
+    try {
+      const found = await detector.detect(document.querySelector('[data-testid="camera-video"]'));
+      const code = found.find((f) => f.rawValue)?.rawValue;
+      if (code) {
+        stopCamera(true);
+        return scanCode(code);
+      }
+    } catch (e) {
+      // A frame that cannot be read is skipped; the next frame is tried.
+    }
+    camTimer = setTimeout(tick, 250);
+  };
+  camTimer = setTimeout(tick, 250);
+}
+
+function stopCamera(silent = false) {
+  clearTimeout(camTimer);
+  camTimer = null;
+  if (camStream) camStream.getTracks().forEach((track) => track.stop());
+  camStream = null;
+  ui.camera = false;
+  ui.camNote = null;
+  if (!silent) render();
+}
+
+// After every redraw the stream goes back on the new video element. If the panel is gone, the camera stops.
+function attachCamera() {
+  const video = document.querySelector('[data-testid="camera-video"]');
+  if (!camStream) return;
+  if (!video) return stopCamera(true);
+  if (video.srcObject !== camStream) {
+    video.srcObject = camStream;
+    video.play?.().catch(() => {});
+  }
+}
+
+// ---------- café: options, kitchen tickets, order status ----------
+
+function pickHtml() {
+  const p = S.get('products', ui.pick);
+  if (!p) return '';
+  const mods = (p.options || []).map((id) => S.get('modifiers', id)).filter((m) => m && !m.deleted);
+  let price = p.price;
+  try {
+    price = unitPriceWith(p.price, ui.pickMods.map((id) => S.get('modifiers', id)).filter(Boolean));
+  } catch { /* shows the base price */ }
+  return `<div class="pick card stack" data-testid="pick-panel">
+    <h3>${esc(itemName(p))} · <span data-testid="pick-price">${egp(price)}</span></h3>
+    <p class="muted">${t('options_help')}</p>
+    ${GROUPS.filter((g) => mods.some((m) => groupOf(m) === g)).map((g) => `<fieldset><legend>${t('mod_' + g)}</legend>
+      ${mods.filter((m) => groupOf(m) === g).map((m) => `<label class="opt"><input type="checkbox" data-change="pickMod" data-id="${esc(m.id)}" ${ui.pickMods.includes(m.id) ? 'checked' : ''} data-testid="opt-${esc(m.name_en || m.id)}"> ${esc(itemName(m))} <span class="muted">${deltaText(m.price_delta)}</span></label>`).join('')}
+    </fieldset>`).join('')}
+    <div class="row"><button class="primary" data-act="confirmPick" data-testid="confirm-pick">${t('add_with_options')}</button>
+    <button data-act="cancelPick">${t('cancel')}</button></div>
+  </div>`;
+}
+
+// Ticking an option. A single-choice group (size, sugar) keeps only the last pick.
+function pickMod(el) {
+  const m = S.get('modifiers', el.dataset.id);
+  if (!m) return;
+  let list = ui.pickMods.filter((id) => id !== m.id);
+  if (el.checked) {
+    if (GROUP_KIND[groupOf(m)] === 'single') {
+      list = list.filter((id) => {
+        const o = S.get('modifiers', id);
+        return !o || groupOf(o) !== groupOf(m);
+      });
+    }
+    list.push(m.id);
+  }
+  ui.pickMods = list;
+  render();
+}
+
+function confirmPick() {
+  const p = S.get('products', ui.pick);
+  if (!p) {
+    ui.pick = null;
+    return render();
+  }
+  const chosen = ui.pickMods.map((id) => S.get('modifiers', id)).filter(Boolean);
+  try {
+    checkModifiers(chosen, p.options || []);
+  } catch (e) {
+    ui.flash = errKey(e);
+    return render();
+  }
+  ui.pick = null;
+  ui.pickMods = [];
+  addItem(p.id, chosen);
+}
+
+function cancelPick() {
+  ui.pick = null;
+  ui.pickMods = [];
+  render();
+}
+
+function kitchenBarHtml(lines) {
+  const pending = unsentLines(lines).length;
+  const ids = new Set(lines.map((l) => l.id));
+  const tickets = S.all('kitchen_tickets').filter((tk) => tk.items.some((i) => ids.has(i.line_id)));
+  const st = orderStatus(tickets);
+  return `<div class="kbar" data-testid="kitchen-bar">
+    <span>${t('order_status')}: <b data-testid="order-status">${st ? t('st_' + st) : t('not_sent')}</b></span>
+    ${pending ? `<button data-act="sendKitchen" data-testid="send-kitchen">${t('send_kitchen')} (${pending})</button>` : ''}
+  </div>`;
+}
+
+// Ticket numbers count up per business day on this till.
+function nextTicketNo() {
+  const day = today();
+  return 1 + S.all('kitchen_tickets').filter((x) => x.business_date === day).reduce((m, x) => Math.max(m, x.ticket_no || 0), 0);
+}
+
+// Sends the lines that are not on a ticket yet. Each line keeps the id of its ticket.
+async function sendKitchen() {
+  const pending = unsentLines(currentLines());
+  if (!pending.length) {
+    ui.flash = 'nothing_new';
+    return render();
+  }
+  try {
+    const tab = currentTab();
+    const ticket = buildTicket({
+      lines: pending, label: ui.tableId ? tableName(ui.tableId) : t('counter'), table_id: ui.tableId || null,
+      tab_id: tab?.id || null, staff_name: me().name, ticket_no: nextTicketNo(), now: Date.now(),
+    });
+    const rec = S.make('kitchen_tickets', { ...ticket, business_date: today() });
+    await S.save(rec);
+    for (const l of pending) {
+      if (ui.tableId) await S.save(S.edit(l, { sent_ticket_id: rec.id }));
+      else l.sent_ticket_id = rec.id;
+    }
+    ui.flash = 'sent_kitchen';
+  } catch (e) {
+    ui.flash = errKey(e);
+  }
+  render();
+}
+
+const NEXT_LABEL = { preparing: 'start_ticket', ready: 'mark_ready', served: 'mark_served' };
+
+function kitchenView() {
+  const day = today();
+  const tickets = S.all('kitchen_tickets').filter((x) => x.business_date === day).sort((a, b) => a.created_at - b.created_at);
+  return `<section class="kitchen"><h2>${t('kitchen')}</h2>
+    ${tickets.length ? `<p class="muted">${t('kitchen_help')}</p>
+    <div class="kcols">${TICKET_STATES.map((st) => `<div class="kcol" data-testid="kcol-${st}">
+      <h3>${t('st_' + st)}</h3>
+      ${tickets.filter((x) => x.status === st).map(ticketCard).join('') || '<p class="muted">-</p>'}
+    </div>`).join('')}</div>` : `<p class="muted">${t('kitchen_empty')}</p>`}</section>`;
+}
+
+function ticketCard(tk) {
+  const next = tk.status === 'served' ? null : nextTicketStatus(tk.status);
+  return `<article class="kticket ${ui.printId === tk.id ? 'print-target' : ''}" data-testid="kitchen-ticket">
+    <header><b>#${tk.ticket_no} ${esc(tk.label)}</b> <span class="muted">${timeOf(tk.created_at)}</span></header>
+    <ul>${tk.items.map((i) => `<li><b>${i.qty} x</b> ${esc(itemName(i))}${i.mods?.length ? ` <span class="muted">(${esc(modsNames(i.mods))})</span>` : ''}</li>`).join('')}</ul>
+    <div class="row noprint">${next ? `<button class="primary" data-act="advanceTicket" data-id="${esc(tk.id)}" data-testid="advance-ticket">${t(NEXT_LABEL[next])}</button>` : ''}
+    <button data-act="printTicket" data-id="${esc(tk.id)}" data-testid="print-ticket">${t('print_ticket')}</button></div>
+  </article>`;
+}
+
+async function advanceTicket(id) {
+  const tk = S.get('kitchen_tickets', id);
+  if (!tk) return render();
+  try {
+    await S.save(S.edit(tk, { status: nextTicketStatus(tk.status) }));
+  } catch (e) {
+    ui.flash = errKey(e);
+  }
+  render();
+}
+
+// Prints one ticket on its own: every other part of the page is hidden during the print dialog.
+function printTicket(id) {
+  ui.printId = id;
+  document.body.classList.add('print-ticket');
+  render();
+  try {
+    window.print();
+  } finally {
+    document.body.classList.remove('print-ticket');
+    ui.printId = null;
+    render();
+  }
 }
 
 function findLine(id) {
@@ -595,24 +898,20 @@ async function submitVoid(form) {
   render();
 }
 
+// Two layouts of the same invoice: the 80 mm slip (default) and the branded A4 invoice. Only the one
+// on screen is printed, so the print button prints whichever layout is shown.
 function receiptView() {
   const inv = S.get('invoices', ui.receipt);
   if (!inv) return `<p>${t('no_invoices')}</p>`;
+  const style = ui.receiptStyle === 'invoice' ? 'invoice' : 'plain';
+  const model = receiptModel(inv, shop(), currentLang(), t('app'));
   return `<section class="receipt-wrap">
     <div class="noprint row"><button data-act="go" data-k="sell">${t('close')}</button>
+      <button data-act="receiptStyle" data-k="plain" class="${style === 'plain' ? 'primary' : ''}" data-testid="style-plain">${t('receipt_80')}</button>
+      <button data-act="receiptStyle" data-k="invoice" class="${style === 'invoice' ? 'primary' : ''}" data-testid="style-invoice">${t('receipt_invoice')}</button>
       <button class="primary" data-act="print" data-testid="print">${t('print')}</button></div>
-    <article class="receipt" data-testid="receipt">
-      <h3>${esc(itemName(shop()) || t('app'))}</h3>
-      <p>${t('number')}: <b data-testid="invoice-number">${esc(inv.number)}</b></p>
-      <p>${timeOf(inv.created_at)} ${esc(inv.staff_name || '')}</p>
-      <table class="rl">${inv.lines.map((l) => `<tr><td>${l.qty} x ${esc(itemName(l))}</td><td>${num2(l.total)}</td></tr>`).join('')}</table>
-      <p>${t('subtotal')}: ${num2(inv.subtotal)}</p>
-      ${inv.discount_total ? `<p>${t('discounts')}: -${num2(inv.discount_total)}</p>` : ''}
-      <p>${t('tax')}: ${num2(inv.tax)}</p>
-      <p class="big">${t('total')}: ${egp(inv.total)}</p>
-      ${inv.payments.map((p) => `<p>${t(p.method === 'cash' ? 'method_cash' : 'method_card')}: ${num2(p.amount)}</p>`).join('')}
-      ${inv.change ? `<p>${t('change')}: ${num2(inv.change)}</p>` : ''}
-    </article></section>`;
+    ${receiptHtml(model, style)}
+  </section>`;
 }
 
 // ---------- shift ----------
@@ -725,12 +1024,30 @@ function exportCsv(kind) {
 
 // ---------- admin ----------
 
-const ADMIN_TABS = [['products', 'products'], ['categories', 'categories'], ['tables_admin', 'tables_admin'], ['staff', 'staff'], ['settings', 'settings'], ['backups', 'backups']];
+const ADMIN_TABS = [['products', 'products'], ['categories', 'categories'], ['modifiers', 'modifiers'], ['tables_admin', 'tables_admin'], ['staff', 'staff'], ['settings', 'settings'], ['backups', 'backups']];
 
 function adminView() {
   if (!isAdmin()) return `<p>${t('no_perm')}</p>`;
-  const body = { products: productsAdmin, categories: categoriesAdmin, tables_admin: tablesAdmin, staff: staffAdmin, settings: settingsAdmin, backups: backupsAdmin }[ui.adminTab]();
-  return `<section><nav class="subnav">${ADMIN_TABS.map(([k, l]) => `<button data-act="adminTab" data-k="${k}" class="${ui.adminTab === k ? 'on' : ''}">${t(l)}</button>`).join('')}</nav>${body}</section>`;
+  // The options tab only exists in café mode. Retail screens stay as they were.
+  const tabs = ADMIN_TABS.filter(([k]) => k !== 'modifiers' || isCafe());
+  const bodies = { products: productsAdmin, categories: categoriesAdmin, modifiers: modifiersAdmin, tables_admin: tablesAdmin, staff: staffAdmin, settings: settingsAdmin, backups: backupsAdmin };
+  const body = (bodies[ui.adminTab] || productsAdmin)();
+  return `<section><nav class="subnav">${tabs.map(([k, l]) => `<button data-act="adminTab" data-k="${k}" class="${ui.adminTab === k ? 'on' : ''}">${t(l)}</button>`).join('')}</nav>${body}</section>`;
+}
+
+function modifiersAdmin() {
+  const list = S.all('modifiers').sort((a, b) => itemName(a).localeCompare(itemName(b)));
+  return `<div class="split">
+    <form data-form="modifier" class="card stack" data-testid="modifier-form">
+      <label>${t('name_en')}<input name="name_en" required></label>
+      <label>${t('name_ar')}<input name="name_ar"></label>
+      <label>${t('mod_group')}<select name="group">${GROUPS.map((g) => `<option value="${g}">${t('mod_' + g)}</option>`).join('')}</select></label>
+      <label>${t('mod_delta')}<input name="delta" inputmode="decimal" value="0"></label>
+      <button class="primary">${t('add_modifier')}</button>
+    </form>
+    <div class="card"><ul class="list">${list.map((m) => `<li>${esc(itemName(m))} · ${t('mod_' + groupOf(m))} · ${deltaText(m.price_delta) || '0'}
+      <button class="link" data-act="delModifier" data-id="${esc(m.id)}" data-testid="del-modifier">${t('delete')}</button></li>`).join('')}</ul></div>
+  </div>`;
 }
 
 function productsAdmin() {
@@ -743,6 +1060,8 @@ function productsAdmin() {
       <label>${t('tax_pct')}<input name="tax" inputmode="decimal" value="${p ? (p.tax_rate || 0) / 100 : 14}"></label>
       <label>${t('barcode')}<input name="barcode" value="${esc(p?.barcode || '')}"></label>
       <label>${t('category')}<select name="category_id"><option value="">-</option>${S.all('categories').map((c) => `<option value="${esc(c.id)}" ${p?.category_id === c.id ? 'selected' : ''}>${esc(itemName(c))}</option>`).join('')}</select></label>
+      ${isCafe() ? `<fieldset data-testid="options-fieldset"><legend>${t('options')}</legend>${S.all('modifiers').sort((a, b) => itemName(a).localeCompare(itemName(b))).map((m) =>
+        `<label class="opt"><input type="checkbox" name="options" value="${esc(m.id)}" ${p?.options?.includes(m.id) ? 'checked' : ''}> ${esc(itemName(m))} <span class="muted">${deltaText(m.price_delta)}</span></label>`).join('') || `<span class="muted">${t('add_modifier')}</span>`}</fieldset>` : ''}
       <label><input type="checkbox" name="active" ${!p || p.active !== 0 ? 'checked' : ''}> ${t('active')}</label>
       <div class="row"><button class="primary">${t('save')}</button>${p ? `<button type="button" data-act="newProduct">${t('add')}</button>` : ''}</div>
     </form>
@@ -790,7 +1109,11 @@ function settingsAdmin() {
   return `<form data-form="settings" class="card stack" data-testid="settings-form">
     <label>${t('name_en')}<input name="name_en" value="${esc(s.name_en || '')}"></label>
     <label>${t('name_ar')}<input name="name_ar" value="${esc(s.name_ar || '')}"></label>
+    <label>${t('address')}<input name="address" value="${esc(s.address || '')}"></label>
+    <label>${t('tax_no')}<input name="tax_no" value="${esc(s.tax_no || '')}"></label>
     <label><input type="checkbox" name="tax_incl" ${s.tax_inclusive !== false ? 'checked' : ''}> ${t('tax_incl')}</label>
+    <label>${t('mode')}<select name="mode" data-testid="mode-select"><option value="retail" ${!isCafe() ? 'selected' : ''}>${t('mode_retail')}</option><option value="cafe" ${isCafe() ? 'selected' : ''}>${t('mode_cafe')}</option></select></label>
+    <label><input type="checkbox" name="table_service" ${s.table_service !== false ? 'checked' : ''}> ${t('table_service')}</label>
     <button class="primary">${t('save')}</button></form>`;
 }
 
@@ -848,12 +1171,23 @@ async function handleForm(form) {
         ui.flash = 'err_money';
         return render();
       }
+      const barcode = normalizeCode(f.barcode.value);
+      if (barcodeTaken(S.all('products'), barcode, ui.editProduct)) {
+        ui.flash = 'barcode_taken';
+        return render();
+      }
       const fields = {
         name_en: f.name_en.value.trim(), name_ar: f.name_ar.value.trim(), price,
-        tax_rate: Math.round(tax * 100), barcode: f.barcode.value.trim(), category_id: f.category_id.value || null,
+        tax_rate: Math.round(tax * 100), barcode, category_id: f.category_id.value || null,
         active: f.active.checked ? 1 : 0,
       };
+      // The options list only shows in café mode; keep the saved options when it is hidden.
       const cur = ui.editProduct ? S.get('products', ui.editProduct) : null;
+      if (form.querySelector('input[name="options"]')) {
+        fields.options = Array.from(form.querySelectorAll('input[name="options"]:checked')).map((x) => x.value);
+      } else {
+        fields.options = cur?.options || [];
+      }
       await S.save(cur ? S.edit(cur, fields) : S.make('products', fields));
       ui.editProduct = null;
       ui.flash = 'saved';
@@ -878,8 +1212,25 @@ async function handleForm(form) {
     }
     if (kind === 'settings') {
       const cur = S.get('settings', 'shop');
-      const fields = { name_en: f.name_en.value.trim(), name_ar: f.name_ar.value.trim(), tax_inclusive: f.tax_incl.checked };
+      const fields = {
+        name_en: f.name_en.value.trim(), name_ar: f.name_ar.value.trim(), tax_inclusive: f.tax_incl.checked,
+        address: f.address.value.trim().slice(0, 200), tax_no: f.tax_no.value.trim().slice(0, 40),
+        mode: f.mode.value === 'cafe' ? 'cafe' : 'retail', table_service: f.table_service.checked,
+      };
       await S.save(cur ? S.edit(cur, fields) : S.make('settings', { ...fields, id: 'shop' }));
+      if (!tablesOn(fields)) ui.tableId = null;
+      ui.flash = 'saved';
+      return render();
+    }
+    if (kind === 'modifier') {
+      const delta = Number(String(f.delta.value).trim().replace(',', '.') || 0);
+      if (!f.name_en.value.trim() || !Number.isFinite(delta) || Math.abs(delta) > 10000 || !GROUPS.includes(f.group.value)) {
+        ui.flash = 'err_money';
+        return render();
+      }
+      await S.save(S.make('modifiers', {
+        name_en: f.name_en.value.trim(), name_ar: f.name_ar.value.trim(), group: f.group.value, price_delta: Math.round(delta * 100),
+      }));
       ui.flash = 'saved';
       return render();
     }
@@ -939,6 +1290,12 @@ const actions = {
   },
   logout() {
     S.logout();
+  },
+  cameraStart() {
+    cameraStart();
+  },
+  cameraStop() {
+    stopCamera();
   },
   go(el) {
     ui.screen = el.dataset.k;
@@ -1012,6 +1369,10 @@ const actions = {
   print() {
     window.print();
   },
+  receiptStyle(el) {
+    ui.receiptStyle = el.dataset.k === 'invoice' ? 'invoice' : 'plain';
+    render();
+  },
   moveTable() {
     moveTable();
   },
@@ -1064,6 +1425,26 @@ const actions = {
     downloadBackup();
     render();
   },
+  sendKitchen() {
+    sendKitchen();
+  },
+  confirmPick() {
+    confirmPick();
+  },
+  cancelPick() {
+    cancelPick();
+  },
+  printTicket(el) {
+    printTicket(el.dataset.id);
+  },
+  advanceTicket(el) {
+    advanceTicket(el.dataset.id);
+  },
+  async delModifier(el) {
+    const m = S.get('modifiers', el.dataset.id);
+    if (m) await S.save(S.edit(m, { deleted: 1 }));
+    render();
+  },
 };
 
 const changes = {
@@ -1103,6 +1484,9 @@ const changes = {
   staffPick(el) {
     ui.editStaff = el.value;
     render();
+  },
+  pickMod(el) {
+    pickMod(el);
   },
 };
 
@@ -1163,7 +1547,13 @@ async function boot() {
     if (el && inputs[el.dataset.input]) inputs[el.dataset.input](el);
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || e.target.dataset?.input !== 'search') return;
+    if (e.key !== 'Enter') return;
+    if (e.target.dataset?.input === 'scan') {
+      e.preventDefault();
+      scanCode(e.target.value);
+      return;
+    }
+    if (e.target.dataset?.input !== 'search') return;
     const code = e.target.value.trim();
     const p = code ? S.all('products').find((x) => x.barcode === code) : null;
     if (p) {
@@ -1178,6 +1568,10 @@ async function boot() {
     e.preventDefault();
     handleForm(form);
   });
+  // The kitchen board refreshes by itself (tickets can be added on another till).
+  setInterval(() => {
+    if (S.state.session && ui.screen === 'kitchen' && !isTyping()) render();
+  }, 10000);
   if (!S.state.session) await loadLogin();
   render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

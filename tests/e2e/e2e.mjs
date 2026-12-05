@@ -133,6 +133,13 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(200);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (overflow > 1) {
+    const wide = await page.evaluate(() => [...document.querySelectorAll('body *')]
+      .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+      .slice(0, 6).map((el) => `${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).split(' ').join('.') : ''}${el.dataset?.testid ? '[' + el.dataset.testid + ']' : ''} ${Math.round(el.getBoundingClientRect().right)}`));
+    const info = await page.evaluate(() => ({ inner: innerWidth, client: document.documentElement.clientWidth, docScroll: document.documentElement.scrollWidth, bodyScroll: document.body.scrollWidth, bodyClient: document.body.clientWidth, app: document.getElementById('app')?.scrollWidth, all: [...document.querySelectorAll('*')].map((el) => [Math.round(el.getBoundingClientRect().right), el.tagName, String(el.className).slice(0, 40), el.dataset?.testid || '']).sort((a, b) => b[0] - a[0]).slice(0, 5) }));
+    console.log('wide elements:', wide.join(' | '), JSON.stringify(info));
+  }
   check('phone layout has no horizontal overflow at 390px', overflow <= 1, `${overflow}px`);
   await page.setViewportSize({ width: 1280, height: 900 });
 
@@ -226,6 +233,93 @@ try {
   check('English switch sets ltr', (await page.getAttribute('html', 'dir')) === 'ltr');
   await sel('lang').click();
   check('switch back to Arabic sets rtl', (await page.getAttribute('html', 'dir')) === 'rtl');
+
+  // 13. Café and restaurant mode: retail stays plain, café adds options, kitchen tickets and order status
+  check('retail mode has no kitchen nav and no options tab',
+    (await page.locator('[data-testid="nav-kitchen"]').count()) === 0
+    && (await page.locator('button[data-act="adminTab"][data-k="modifiers"]').count()) === 0);
+  await sel('nav-admin').click();
+  await page.click('button[data-act="adminTab"][data-k="settings"]');
+  await sel('mode-select').selectOption('cafe');
+  await page.click('[data-testid="settings-form"] button.primary');
+  await waitFor('nav-kitchen', 8000);
+  check('settings switch to café mode and show the kitchen nav', await sel('nav-kitchen').isVisible());
+
+  await page.click('button[data-act="adminTab"][data-k="modifiers"]');
+  const addModifier = async (nameEn, nameAr, group, delta) => {
+    await page.fill('[data-testid="modifier-form"] input[name="name_en"]', nameEn);
+    await page.fill('[data-testid="modifier-form"] input[name="name_ar"]', nameAr);
+    await page.selectOption('[data-testid="modifier-form"] select[name="group"]', group);
+    await page.fill('[data-testid="modifier-form"] input[name="delta"]', delta);
+    await page.click('[data-testid="modifier-form"] button.primary');
+    await page.waitForFunction((n) => document.body.innerText.includes(n), nameAr);
+  };
+  await addModifier('Large', 'كبير', 'size', '10');
+  await addModifier('No sugar', 'من غير سكر', 'sugar', '0');
+  await addModifier('Extra shot', 'شوت زيادة', 'extra', '7');
+  check('three options saved (size, sugar, extra)', (await sel('del-modifier').count()) === 3);
+
+  await page.click('button[data-act="adminTab"][data-k="products"]');
+  await page.click('button[data-act="editProduct"]:has-text("إسبريسو")');
+  await page.waitForSelector('[data-testid="options-fieldset"]');
+  for (const name of ['كبير', 'من غير سكر', 'شوت زيادة']) {
+    await page.check(`[data-testid="options-fieldset"] label:has-text("${name}") input`);
+  }
+  await page.click('[data-testid="product-form"] button.primary');
+  await page.waitForTimeout(300);
+
+  await sel('nav-sell').click();
+  await waitFor('product-tile');
+  await sel('product-tile').filter({ hasText: 'إسبريسو' }).click();
+  await waitFor('pick-panel');
+  check('a product with options opens the option picker first', await sel('pick-panel').isVisible());
+  await page.check('[data-testid="pick-panel"] [data-testid="opt-Large"]');
+  await page.waitForFunction(() => document.querySelector('[data-testid="pick-price"]')?.textContent.includes('40.00'));
+  check('picking Large raises the price from 30.00 to 40.00', true);
+  await page.check('[data-testid="pick-panel"] [data-testid="opt-Extra shot"]');
+  await page.check('[data-testid="pick-panel"] [data-testid="opt-No sugar"]');
+  await page.waitForFunction(() => document.querySelector('[data-testid="pick-price"]')?.textContent.includes('47.00'));
+  check('extra shot and no sugar add 7.00 on top', true);
+  await sel('confirm-pick').click();
+  await page.waitForFunction(() => document.querySelector('[data-testid="cart-total"]')?.textContent.includes('47.00'));
+  check('the option line goes to the bill at 47.00', true);
+
+  await sel('product-tile').filter({ hasText: 'كرواسون' }).click();
+  await page.waitForFunction(() => document.querySelector('[data-testid="cart-total"]')?.textContent.includes('72.00'));
+  check('a plain item is added without the picker', (await sel('pick-panel').count()) === 0);
+
+  const notSent = (await sel('order-status').textContent()).trim();
+  check('order status says not sent yet before the kitchen gets it', notSent === 'لسه ما اتبعتش', notSent);
+  await sel('send-kitchen').click();
+  await page.waitForFunction(() => document.querySelector('[data-testid="order-status"]')?.textContent.trim() === 'جديد');
+  check('sending makes a kitchen ticket and the order shows new', (await sel('line-sent').count()) === 2);
+
+  await sel('nav-kitchen').click();
+  await waitFor('kitchen-ticket');
+  const ticketText = (await sel('kitchen-ticket').first().textContent());
+  check('the kitchen ticket shows the item and its option in Arabic',
+    ticketText.includes('إسبريسو') && ticketText.includes('كبير') && ticketText.includes('كرواسون'));
+  const onNew = await page.locator('[data-testid="kcol-new"] [data-testid="kitchen-ticket"]').count();
+  check('the new ticket sits in the new column', onNew === 1, `${onNew} ticket(s)`);
+
+  await sel('advance-ticket').click();
+  await page.waitForSelector('[data-testid="kcol-preparing"] [data-testid="kitchen-ticket"]');
+  await sel('advance-ticket').click();
+  await page.waitForSelector('[data-testid="kcol-ready"] [data-testid="kitchen-ticket"]');
+  await sel('advance-ticket').click();
+  await page.waitForSelector('[data-testid="kcol-served"] [data-testid="kitchen-ticket"]');
+  check('the ticket moves new, preparing, ready, served', true);
+
+  const printsBefore = await page.evaluate(() => window.__printCalls);
+  await sel('print-ticket').click();
+  const printsAfter = await page.evaluate(() => window.__printCalls);
+  check('a kitchen ticket prints through the browser dialog', printsAfter === printsBefore + 1,
+    `${printsBefore} -> ${printsAfter} (the page reloads on restore, so the count starts again)`);
+
+  await sel('nav-sell').click();
+  await waitFor('kitchen-bar');
+  const served = (await sel('order-status').textContent()).trim();
+  check('the bill shows served once the ticket is served', served === 'اتقدّم', served);
 
   console.log(`numbers: cash=${numbers.cash} offline=${numbers.offline} later=${numbers.later} afterRestore=${afterSale}`);
   console.log(`report before export: ${beforeTotals.join(' | ')}`);
