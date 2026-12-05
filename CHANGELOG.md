@@ -1,10 +1,15 @@
 # Changelog
 
-All notable changes to OpenEats are documented in this file.
+All notable changes to the Egytronic POS are documented in this file. The project is adapted from the MIT-licensed OpenEats base (see NOTICE).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Nothing has been tagged as a release yet, so everything so far lives under **Unreleased**.
 
 ## [Unreleased]
+
+### Changed
+- Rebranded the upstream OpenEats base as Egytronic POS: name, logo text, and colours (orange `#FF6A00`, black, white). See NOTICE for attribution.
+- Modern dark UI with the Archivo font, replacing the earlier thin layout.
+- Defaults for Egypt: EGP currency, 14% VAT seed, and an English / Arabic switch on the sign-in, order, cart and checkout screens.
 
 ### Added
 - Staff PIN sign-in (`/login`) with roles — `admin`, `manager`, `staff`, `kitchen` — each gated to the appropriate screens, plus an admin-configurable idle-timeout auto-logout.

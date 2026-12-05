@@ -1,6 +1,6 @@
-# OpenEats Build Plan — Status & Remaining Phases
+# Egytronic POS Build Plan — Status and Remaining Phases
 
-Source plan: `C:\Users\Ben\.claude\plans\streamed-jingling-zebra.md` (full original scoping). This file tracks what's actually been built and what's left, so remaining phases can be picked up without re-discovery.
+Original scoping notes were written for the upstream project (see NOTICE). This file tracks what has been built so far.
 
 ## Status
 

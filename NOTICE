@@ -1,0 +1,14 @@
+Egytronic POS
+Copyright (c) 2026 Egytronic
+
+This product is adapted from OpenEats, a restaurant point-of-sale system
+released under the MIT License.
+
+Upstream project:  OpenEats (fork: https://github.com/BenJonesVA/OpenEats)
+Upstream licence:  MIT License, Copyright (c) 2026 rehatiel
+                   (full text kept in the LICENSE file of this repository)
+
+The upstream code was rebranded (name, logo text, colours, labels) and
+extended with Egyptian-specific defaults (EGP currency, 14% VAT seed),
+an Arabic language switch, a time clock, and schedule and reporting screens.
+Modifications made by Egytronic are covered by the same MIT License.

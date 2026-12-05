@@ -1,4 +1,4 @@
-# OpenEats
+# Egytronic POS
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=node.js&logoColor=white)
@@ -6,161 +6,127 @@
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Docker](https://img.shields.io/badge/Deploy-Docker%20Compose-2496ED?logo=docker&logoColor=white)
 
-> **⚠️ Early work in progress.** OpenEats is under active development and not
-> production-ready. Expect missing features, rough edges, and breaking
-> changes without notice. Feedback and contributions are welcome.
+Egytronic POS is a self-hosted restaurant point-of-sale system: order counter,
+kitchen display, table floor plan, checkout, time clock, and a sales dashboard.
+It runs on one machine behind Docker Compose, with no cloud dependency. Money
+is shown in Egyptian pounds (EGP) and the default tax rate is Egypt's 14% VAT.
 
-OpenEats is a self-hosted, restaurant point-of-sale (POS) system: order
-counter, kitchen display, table floor plan, checkout/tender, and a sales
-dashboard, backed by a small Express + SQLite API. It's built to run on a
-single machine (e.g. a back-office PC or a low-cost mini PC) behind Docker
-Compose, with no cloud dependency.
+The project is adapted from the open-source OpenEats POS (MIT licence). See
+[NOTICE](NOTICE) for attribution.
+
+> Status: work in progress. Expect rough edges. There is no automated test
+> suite yet.
 
 ## Screenshots
 
-### Counter (order entry)
-Staff build an order by category and item, with dine-in / to-go / delivery
-toggles and a live running cart.
-
-![Order counter](docs/screenshots/order-counter.png)
-
-### Floor plan
-A live view of tables — seats, open/occupied/ready/needs-bill status, and the
-current ticket for whichever table is selected.
-
-![Floor plan](docs/screenshots/tables.png)
-
-### Kitchen display
-A ticket rail for the kitchen, grouped by order type, with per-ticket
-"Start Cooking" / "Mark Ready" actions and a late-order indicator.
-
-![Kitchen display](docs/screenshots/kitchen.png)
-
-### Checkout
-Tender by cash, card, or split, with quick-cash buttons and automatic change
-calculation.
-
-![Checkout](docs/screenshots/checkout.png)
-
-### Dashboard
-Gross sales, food cost, gross profit, and per-item margin, plus a low-stock
-callout, computed from live order and recipe-cost data.
-
-![Dashboard](docs/screenshots/dashboard.png)
-
-### Admin — staff accounts
-Manage staff logins and roles (admin / manager / staff), each authenticated
-by PIN.
-
-![Admin users](docs/screenshots/admin-users.png)
-
-### Admin — settings
-Restaurant name, sales tax rate, and idle sign-out timeout, editable at
-runtime without a backend restart.
-
-![Admin settings](docs/screenshots/admin-settings.png)
-
-### PIN sign-in
-Staff sign in with a numeric PIN instead of a username/password.
-
-![PIN login](docs/screenshots/login.png)
+| Order counter | Floor plan | Dashboard |
+| --- | --- | --- |
+| ![Order counter](docs/screenshots/order-counter.png) | ![Floor plan](docs/screenshots/tables.png) | ![Dashboard](docs/screenshots/dashboard.png) |
 
 ## Features
 
-- **Order counter** — category-tabbed menu, running cart, dine-in table
-  selection, to-go/delivery order types.
-- **Table / floor plan management** — configurable table layout (position,
-  seats, shape) with live occupancy status.
-- **Kitchen display system (KDS)** — ticket queue with status progression
-  (new → cooking → ready) and order-type filtering.
-- **Checkout** — cash/card/split tender, quick-cash amounts, automatic change
-  due.
-- **Dashboard & reporting** — gross sales, food cost, gross profit and
-  margin per item, computed dynamically from recipe/ingredient cost data at
-  order time.
-- **Admin panel** — manage staff accounts and roles, tables, and platform
-  settings (restaurant name, tax rate, idle timeout).
-- **PIN-based staff auth** — JWT-backed sign-in via 4–6 digit PIN, with
-  role-gated access (admin / manager / staff).
+- **Order counter**: category tabs, a running cart, dine-in table selection,
+  and to-go / delivery order types.
+- **Floor plan**: configurable tables and landmarks with live status (open,
+  ordered, cooking, ready, needs bill).
+- **Kitchen and bar displays**: ticket queue with status steps (new, cooking,
+  ready), optional auto-print of new tickets, and an order-ready alert on every
+  staff screen.
+- **Checkout**: cash, card, or split payment, quick-cash buttons, automatic
+  change, tips, and a printable receipt.
+- **Dashboard and reports**: sales, food cost, gross profit, margin per item,
+  labour cost, and order-efficiency reports.
+- **Admin panel**: staff accounts and roles, tables, menu, vendors, purchase
+  orders, inventory counts, schedules, wage rates, and settings (restaurant
+  name, tax rate, idle timeout, printer and display options).
+- **Time clock**: a PIN-based clock-in / clock-out kiosk page at `/punch`.
+- **Arabic support**: right-to-left layout for Arabic text, and an English /
+  Arabic switch on the main sign-in, order and checkout screens.
 
 ## Tech stack
 
-- **Frontend** — SvelteKit + TypeScript + Tailwind CSS, served as a static
-  build behind nginx.
-- **Backend** — Node.js + Express + better-sqlite3 (single-file SQLite
-  database), authenticated with JWT.
-- **Deployment** — Docker Compose (`frontend` + `backend` services, with a
-  named volume for the SQLite file).
+- **Frontend**: SvelteKit, TypeScript, Tailwind CSS, served as a static build
+  behind nginx.
+- **Backend**: Node.js, Express, better-sqlite3 (single-file SQLite database),
+  JWT sign-in with a PIN.
+- **Deployment**: Docker Compose (`frontend` and `backend` services, with a
+  named volume for the database).
 
-## Installation
+## Quick start with Docker
 
-### Prerequisites
-
-- [Docker](https://docs.docker.com/get-docker/) and Docker Compose
-
-### Setup
-
-1. Clone the repository and copy the example environment file:
+1. Copy the example environment file and fill in real values:
 
    ```bash
-   git clone <this-repo-url>
-   cd OpenEats
    cp .env.example .env
    ```
 
-2. Edit `.env` and set a real `JWT_SECRET` (a long random string — there is
-   no safe default, and the backend refuses to start without one). Optionally
-   adjust `TAX_RATE` and `BOOTSTRAP_ADMIN_PIN` — both only seed the database
-   on first boot and can be changed later from the admin panel.
+   Set `JWT_SECRET` (generate one with `openssl rand -hex 32`) and
+   `BOOTSTRAP_ADMIN_PIN` (4 to 6 digits). Never commit `.env`.
 
-3. Start the stack:
+2. Start the stack:
 
    ```bash
    docker compose up -d --build
    ```
 
-4. Open the app:
+3. Open the app at [http://localhost:8080](http://localhost:8080). The API
+   health check is at [http://localhost:3000/api/health](http://localhost:3000/api/health).
 
-   - Frontend: [http://localhost:8080](http://localhost:8080)
-   - Backend API: [http://localhost:3000/api/health](http://localhost:3000/api/health)
+4. Sign in with the bootstrap admin PIN, then change it from **Admin > Users**.
 
-5. Sign in with the bootstrap admin PIN (default `1234`, or whatever you set
-   as `BOOTSTRAP_ADMIN_PIN`), then change it immediately from **Admin →
-   Users**.
+## Running locally without Docker (development)
 
-### Running without Docker (development)
+Requires Node.js 20 or newer. `better-sqlite3` compiles a native module on
+install, so on Windows you need the Visual Studio C++ build tools.
 
 ```bash
-# backend
-cd backend
-npm install
-JWT_SECRET=dev-secret npm run dev   # http://localhost:3000
-
-# frontend (separate terminal)
-cd frontend
-npm install
-npm run dev                         # http://localhost:5173
+cd backend && npm install && JWT_SECRET=<long-random-string> BOOTSTRAP_ADMIN_PIN=<4-6 digits> npm run dev
+cd frontend && npm install && npm run dev
 ```
 
-> Note: `better-sqlite3` compiles a native module on install. On Windows
-> this requires the Visual Studio "Desktop development with C++" build
-> tools; Docker avoids this entirely and is the recommended path.
+The backend runs on port 3000 and the frontend on port 5173.
 
 ## Configuration
 
-| Variable              | Description                                                        | Default |
-| ---------------------- | ------------------------------------------------------------------- | ------- |
-| `JWT_SECRET`           | Secret used to sign staff sign-in tokens. **Required, no default.** | —       |
-| `TAX_RATE`             | First-boot sales tax rate seed (edit later via Admin → Settings).   | `0.0825`|
-| `BOOTSTRAP_ADMIN_PIN`  | PIN for the auto-created default admin account on first boot.      | `1234`  |
+| Variable              | Description                                                         | Default  |
+| --------------------- | ------------------------------------------------------------------- | -------- |
+| `JWT_SECRET`          | Secret used to sign staff sign-in tokens. Required, no default.     | none     |
+| `TAX_RATE`            | First-boot tax rate seed. Change it later in Admin > Settings.      | `0.14`   |
+| `BOOTSTRAP_ADMIN_PIN` | PIN for the admin account created on first boot. Required.          | none     |
 
-## Status
+## Known gaps
 
-This project is a work in progress. Known gaps include: live order status on
-the floor plan and KDS is not yet wired to persisted order state end-to-end,
-menu/ingredient/recipe management has no admin UI yet, and there's no
-automated test suite. Contributions and issue reports are welcome.
+- Most admin and report screens are in English only. The Arabic switch covers
+  the sign-in, order, cart and checkout labels.
+- No automated tests yet.
+- Kitchen auto-print needs a default printer on the kitchen or bar device.
 
-## License
+## Credits and licence
 
-MIT — see [LICENSE](LICENSE).
+Egytronic POS is adapted from OpenEats, an MIT-licensed restaurant POS. The
+original licence text is kept in [LICENSE](LICENSE). Attribution details are in
+[NOTICE](NOTICE).
+
+---
+
+# مشروع Egytronic POS (بالعربي)
+
+Egytronic POS نظام نقاط بيع (POS) للمطاعم، يشتغل على جهاز واحد بـ Docker
+Compose من غير ما يحتاج سيرفر سحابي. العملة بالجنيه المصري (EGP)، ونسبة
+الضريبة الافتراضية 14% (ضريبة القيمة المضافة).
+
+**الميزات الأساسية:** شاشة الكاشير وإضافة الطلبات، شاشة المطبخ والبار، خريطة
+الترابيزات، الدفع (كاش / كارت / تقسيم الفاتورة)، تقارير المبيعات والتكلفة،
+إدارة الموظفين والجداول، وتسجيل الحضور والانصراف.
+
+**التشغيل بسرعة:**
+
+1. انسخ ملف `.env.example` لملف `.env` واملأ `JWT_SECRET` و`BOOTSTRAP_ADMIN_PIN`
+   (من 4 لـ 6 أرقام). ملف `.env` ما يترفعش على GitHub أبداً.
+2. شغّل `docker compose up -d --build`.
+3. افتح [http://localhost:8080](http://localhost:8080) وادخل بالرقم السري للأدمن، وغيّره فوراً من لوحة الإدارة.
+
+**ملحوظة:** المشروع لسه تحت التطوير. أغلب شاشات الإدارة والتقارير بالإنجليزي
+حالياً، وزر اللغة العربية بيغطي شاشات الدخول والطلب والدفع بس.
+
+**الترخيص:** MIT. المشروع مبني على OpenEats (MIT)، والتفاصيل في ملف [NOTICE](NOTICE).
