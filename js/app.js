@@ -11,6 +11,9 @@ import {
 } from './core/cafe.js';
 import { normalizeCode, findByBarcode, barcodeTaken, cameraSupport, CAMERA_FORMATS } from './core/barcode.js';
 import { receiptModel, receiptHtml } from './core/receipt.js';
+import { receiptBytes, drawerBytes, testPageBytes } from './core/escpos.js';
+import { printerCfg, drawerWorks, browserSupport, normalizeBridge } from './core/printer.js';
+import { sendRaw, pairUsb, pairBluetooth, hasUsb, hasBluetooth, PrintError } from './printers.js';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1114,7 +1117,66 @@ function settingsAdmin() {
     <label><input type="checkbox" name="tax_incl" ${s.tax_inclusive !== false ? 'checked' : ''}> ${t('tax_incl')}</label>
     <label>${t('mode')}<select name="mode" data-testid="mode-select"><option value="retail" ${!isCafe() ? 'selected' : ''}>${t('mode_retail')}</option><option value="cafe" ${isCafe() ? 'selected' : ''}>${t('mode_cafe')}</option></select></label>
     <label><input type="checkbox" name="table_service" ${s.table_service !== false ? 'checked' : ''}> ${t('table_service')}</label>
-    <button class="primary">${t('save')}</button></form>`;
+    <button class="primary">${t('save')}</button></form>${printerCard()}`;
+}
+
+// ---------- printers ----------
+
+const PRINT_MSG = {
+  pair_cancel: 'printer_err_cancel', no_usb: 'printer_unsupported', no_bt: 'printer_unsupported',
+  usb_not_paired: 'printer_err_pair_first', bt_not_connected: 'printer_err_pair_first',
+  bridge_bad: 'printer_err_bridge', bridge_down: 'printer_err_bridge',
+  printer_unreachable: 'printer_err_unreachable', no_direct: 'printer_need_direct',
+};
+
+function printerSettings() {
+  return printerCfg(S.state.meta.printer);
+}
+
+function printerErrKey(e) {
+  return (e instanceof PrintError && PRINT_MSG[e.code]) || 'printer_err_failed';
+}
+
+// Sends bytes to the chosen direct printer and shows the result. The system dialog cannot open the drawer.
+async function runPrint(makeBytes, okKey) {
+  const cfg = printerSettings();
+  if (!drawerWorks(cfg.type)) {
+    ui.flash = 'printer_need_direct';
+    return render();
+  }
+  try {
+    await sendRaw(makeBytes(cfg), cfg);
+    ui.flash = okKey;
+  } catch (e) {
+    ui.flash = printerErrKey(e);
+  }
+  render();
+}
+
+function printerCard() {
+  const cfg = printerSettings();
+  const sup = browserSupport({ usb: hasUsb(), bluetooth: hasBluetooth(), secure: window.isSecureContext });
+  const types = [['system', 'printer_system'], ['usb', 'printer_usb'], ['bluetooth', 'printer_bt'], ['bridge', 'printer_bridge']];
+  const blocked = (cfg.type === 'usb' && !sup.usb.ok) || (cfg.type === 'bluetooth' && !sup.bluetooth.ok);
+  const paired = [cfg.usb?.name || (cfg.usb ? 'USB' : ''), cfg.bt?.name || (cfg.bt ? 'Bluetooth' : '')].filter(Boolean).map(esc).join(', ');
+  return `<form data-form="printer" class="card stack" data-testid="printer-form">
+    <h3>${t('printer_title')}</h3>
+    <p class="muted" data-testid="printer-untested">${t('printer_untested')}</p>
+    <label>${t('printer_type')}<select name="type" data-testid="printer-type">${types.map(([k, l]) => `<option value="${k}" ${cfg.type === k ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></label>
+    <label>${t('printer_bridge_addr')}<input name="bridge" value="${esc(cfg.bridge)}" data-testid="printer-bridge"></label>
+    <label><input type="checkbox" name="drawer_on_receipt" ${cfg.drawerOnReceipt ? 'checked' : ''}> ${t('drawer_on_receipt')}</label>
+    <p class="muted">${t('printer_help')}</p>
+    ${blocked ? `<p class="flash" data-testid="printer-unsupported">${t('printer_unsupported')}</p>` : ''}
+    ${paired ? `<p class="muted">${t('printer_paired')}: ${paired}</p>` : ''}
+    <div class="row">
+      <button class="primary">${t('save')}</button>
+      <button type="button" data-act="printerPairUsb" data-testid="printer-pair-usb">${t('printer_pair_usb')}</button>
+      <button type="button" data-act="printerPairBt" data-testid="printer-pair-bt">${t('printer_pair_bt')}</button>
+      <button type="button" data-act="printerTest" data-testid="printer-test">${t('printer_test_page')}</button>
+      <button type="button" data-act="drawerTest" data-testid="drawer-test">${t('drawer_test')}</button>
+    </div>
+    <p class="muted">${drawerWorks(cfg.type) ? t('drawer_note_ok') : t('drawer_note')}</p>
+  </form>`;
 }
 
 function backupsAdmin() {
@@ -1208,6 +1270,17 @@ async function handleForm(form) {
       await loadLogin();
       ui.editStaff = '';
       ui.flash = 'saved';
+      return render();
+    }
+    if (kind === 'printer') {
+      const type = ['system', 'usb', 'bluetooth', 'bridge'].includes(f.type.value) ? f.type.value : 'system';
+      if (type === 'bridge' && !normalizeBridge(f.bridge.value)) {
+        ui.flash = 'printer_bad_bridge';
+        return render();
+      }
+      const cur = printerSettings();
+      await S.setMeta('printer', printerCfg({ ...cur, type, bridge: f.bridge.value, drawerOnReceipt: f.drawer_on_receipt.checked }));
+      ui.flash = 'printer_saved';
       return render();
     }
     if (kind === 'settings') {
@@ -1366,8 +1439,41 @@ const actions = {
   confirmPay() {
     doPay();
   },
-  print() {
+  async print() {
+    const inv = S.get('invoices', ui.receipt);
+    const cfg = printerSettings();
+    // A direct printer gets the 80 mm slip; the A4 invoice and the system dialog use the browser print.
+    if (inv && drawerWorks(cfg.type) && ui.receiptStyle !== 'invoice') {
+      await runPrint((c) => receiptBytes(inv, shop(), { drawer: c.drawerOnReceipt }), 'printer_print_ok');
+      return;
+    }
     window.print();
+  },
+  async printerPairUsb() {
+    try {
+      const usb = await pairUsb();
+      await S.setMeta('printer', printerCfg({ ...printerSettings(), type: 'usb', usb }));
+      ui.flash = 'printer_saved';
+    } catch (e) {
+      ui.flash = printerErrKey(e);
+    }
+    render();
+  },
+  async printerPairBt() {
+    try {
+      const bt = await pairBluetooth();
+      await S.setMeta('printer', printerCfg({ ...printerSettings(), type: 'bluetooth', bt }));
+      ui.flash = 'printer_saved';
+    } catch (e) {
+      ui.flash = printerErrKey(e);
+    }
+    render();
+  },
+  printerTest() {
+    runPrint(() => testPageBytes(shop().name_en || 'Egytronic POS', new Date().toLocaleString('en-GB')), 'printer_test_ok');
+  },
+  drawerTest() {
+    runPrint(() => drawerBytes(2), 'drawer_test_ok');
   },
   receiptStyle(el) {
     ui.receiptStyle = el.dataset.k === 'invoice' ? 'invoice' : 'plain';

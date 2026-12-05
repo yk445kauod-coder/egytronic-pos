@@ -86,7 +86,8 @@ table.rows th, table.rows td { border-bottom: 1px solid var(--line); padding: 6p
 
 /* Phone layout */
 @media (max-width: 720px) {
-  .split, .sell .split { grid-template-columns: 1fr; }
+  .split, .sell .split { grid-template-columns: minmax(0, 1fr); }
+  .split > *, .sell .split > *, .sell, .main { min-width: 0; max-width: 100%; }
   .cart { position: static; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
   .bar label { min-width: 0; flex: 1 1 140px; }
