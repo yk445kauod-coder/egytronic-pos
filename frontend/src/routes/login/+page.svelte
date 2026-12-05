@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from '$lib/i18n';
   import { goto } from '$app/navigation';
   import { login } from '$lib/stores/auth';
   import Keypad from '$lib/components/Keypad.svelte';
@@ -48,17 +49,17 @@
 </script>
 
 <svelte:head>
-  <title>Sign in · OpenEats</title>
+  <title>Sign in · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-screen items-center justify-center bg-counter-paper px-4">
-  <div class="w-full max-w-[360px] rounded-2xl border border-counter-line bg-white p-8 shadow-sm {shake ? 'animate-[shake_0.4s]' : ''}">
+  <div class="w-full max-w-[360px] rounded-2xl border border-counter-line bg-counter-card p-8 shadow-sm {shake ? 'animate-[shake_0.4s]' : ''}">
     <div class="mb-6 flex flex-col items-center">
-      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-counter-orange text-xl font-black text-white">
-        O
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-counter-orange text-xl font-black text-black">
+        E
       </div>
-      <div class="mt-3 text-lg font-extrabold text-counter-ink">El Camión</div>
-      <div class="font-mono text-xs text-counter-muted">Enter your PIN to sign in</div>
+      <div class="mt-3 text-lg font-extrabold text-counter-ink">Egytronic</div>
+      <div class="font-mono text-xs text-counter-muted">{$tr('Enter your PIN to sign in')}</div>
     </div>
 
     <div class="mb-6 flex justify-center gap-3">

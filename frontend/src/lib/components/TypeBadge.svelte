@@ -16,7 +16,7 @@
   const classes: Record<'counter' | 'kds', Record<OrderType, string>> = {
     counter: {
       dine_in: 'bg-counter-dinein text-white',
-      to_go: 'bg-counter-orange text-white',
+      to_go: 'bg-counter-orange text-black',
       delivery: 'bg-counter-delivery text-white',
     },
     kds: {

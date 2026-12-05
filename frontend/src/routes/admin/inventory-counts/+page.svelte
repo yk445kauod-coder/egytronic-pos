@@ -94,7 +94,7 @@
 </script>
 
 <svelte:head>
-  <title>Inventory Counts · Admin · OpenEats</title>
+  <title>Inventory Counts · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-full">
@@ -114,7 +114,7 @@
       <div class="px-2 py-8 text-center text-sm text-counter-muted">No counts recorded yet.</div>
     {:else}
       {#each counts as count (count.id)}
-        <div class="mb-4 overflow-hidden rounded-2xl border border-counter-line bg-white">
+        <div class="mb-4 overflow-hidden rounded-2xl border border-counter-line bg-counter-card">
           <div class="flex items-center justify-between border-b border-counter-paper bg-counter-cream px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-counter-muted">
             <span>{new Date(count.counted_at).toLocaleString()}</span>
             {#if count.notes}<span class="normal-case text-counter-muted-2">{count.notes}</span>{/if}
@@ -135,7 +135,7 @@
   </div>
 
   {#if formOpen}
-    <div class="flex w-[380px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-white p-5">
+    <div class="flex w-[380px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-counter-card p-5">
       <div class="mb-4 flex items-center justify-between">
         <div class="text-lg font-extrabold text-counter-ink">Record count</div>
         <button class="text-sm font-bold text-counter-muted-2" on:click={() => (formOpen = false)}>Close</button>

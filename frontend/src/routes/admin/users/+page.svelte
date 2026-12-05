@@ -14,7 +14,7 @@
 
   const PIN_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
   const roleStyle: Record<string, string> = {
-    admin: 'bg-counter-orange text-white',
+    admin: 'bg-counter-orange text-black',
     manager: 'bg-counter-dinein text-white',
     staff: 'bg-counter-tabs text-counter-muted-2',
     kitchen: 'bg-counter-delivery text-white',
@@ -121,7 +121,7 @@
 </script>
 
 <svelte:head>
-  <title>Users · Admin · OpenEats</title>
+  <title>Users · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-full">
@@ -135,7 +135,7 @@
       <div class="mb-4 rounded-lg bg-[#FEF0E9] px-4 py-2.5 text-sm font-semibold text-[#C2410C]">{loadError}</div>
     {/if}
 
-    <div class="overflow-hidden rounded-2xl border border-counter-line bg-white">
+    <div class="overflow-hidden rounded-2xl border border-counter-line bg-counter-card">
       <div class="grid grid-cols-[2fr_1fr_1fr_1fr] gap-2 border-b border-counter-paper bg-counter-cream px-5 py-3 text-xs font-bold uppercase tracking-wide text-counter-muted">
         <div>Name</div>
         <div>Role</div>
@@ -170,7 +170,7 @@
   </div>
 
   {#if formOpen}
-    <div class="flex w-[360px] flex-none flex-col border-l border-counter-line bg-white p-5">
+    <div class="flex w-[360px] flex-none flex-col border-l border-counter-line bg-counter-card p-5">
       <div class="mb-4 flex items-center justify-between">
         <div class="text-lg font-extrabold text-counter-ink">{editing ? 'Edit user' : 'Add user'}</div>
         <button class="text-sm font-bold text-counter-muted-2" on:click={() => (formOpen = false)}>Close</button>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import { onMount, onDestroy } from 'svelte';
   import { goto } from '$app/navigation';
   import { apiJson } from '$lib/api';
@@ -84,11 +85,11 @@
 </script>
 
 <svelte:head>
-  <title>Register · OpenEats</title>
+  <title>Register · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-screen flex-col overflow-hidden">
-  <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-white px-4 sm:px-5">
+  <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-counter-card px-4 sm:px-5">
     <div class="text-lg font-extrabold text-counter-ink">Register</div>
     <div class="flex-1"></div>
     <TopBarNav links={navLinks} />
@@ -106,7 +107,7 @@
     {:else}
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {#each entries as entry (entry.label)}
-          <div class="rounded-2xl border border-counter-line bg-white p-4">
+          <div class="rounded-2xl border border-counter-line bg-counter-card p-4">
             <div class="mb-2 flex items-center justify-between">
               <div class="text-lg font-extrabold text-counter-ink">Table {entry.label}</div>
               {#if entry.billPrinted}
@@ -115,13 +116,13 @@
                 <span class="rounded-full bg-[#FFF7E6] px-2.5 py-0.5 text-xs font-bold text-[#A16207]">Ready to pay</span>
               {/if}
             </div>
-            <div class="mb-1 font-mono text-2xl font-extrabold text-counter-ink">${(entry.total - entry.collected).toFixed(2)}</div>
+            <div class="mb-1 font-mono text-2xl font-extrabold text-counter-ink">{money((entry.total - entry.collected))}</div>
             {#if entry.collected > 0}
-              <div class="mb-2 text-xs font-semibold text-counter-muted-2">${entry.collected.toFixed(2)} of ${entry.total.toFixed(2)} collected</div>
+              <div class="mb-2 text-xs font-semibold text-counter-muted-2">{money(entry.collected)} of {money(entry.total)} collected</div>
             {/if}
             <div class="mb-3 font-mono text-xs text-counter-muted">Open {entry.minutesOpen} min</div>
             <button
-              class="h-11 w-full rounded-lg bg-counter-ink text-sm font-bold text-white"
+              class="h-11 w-full rounded-lg bg-counter-orange text-sm font-bold text-black"
               on:click={() => goto(`/checkout?table=${encodeURIComponent(entry.label)}&from=register`)}
             >
               Charge →

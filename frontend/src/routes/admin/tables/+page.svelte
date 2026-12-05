@@ -202,12 +202,12 @@
 </script>
 
 <svelte:head>
-  <title>Table layout · Admin · OpenEats</title>
+  <title>Table layout · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-full">
   <div class="flex min-w-0 flex-1 flex-col">
-    <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-white px-5">
+    <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-counter-card px-5">
       <div class="text-xl font-extrabold text-counter-ink">Table layout</div>
       <div class="font-mono text-xs text-counter-muted">Drag tiles to reposition, drag a selected tile's corner to resize</div>
       <div class="flex-1"></div>
@@ -244,7 +244,7 @@
             />
             {#if table.id === selectedId}
               <div
-                class="absolute bottom-0 right-0 h-4 w-4 translate-x-1/2 translate-y-1/2 cursor-nwse-resize rounded-sm border-2 border-white bg-counter-ink shadow"
+                class="absolute bottom-0 right-0 h-4 w-4 translate-x-1/2 translate-y-1/2 cursor-nwse-resize rounded-sm border-2 border-white bg-counter-orange shadow"
                 on:pointerdown|stopPropagation={(e) => onResizePointerDown(e, table)}
                 title="Drag to resize"
               ></div>
@@ -256,7 +256,7 @@
   </div>
 
   {#if selected}
-    <div class="flex w-[320px] flex-none flex-col border-l border-counter-line bg-white p-5">
+    <div class="flex w-[320px] flex-none flex-col border-l border-counter-line bg-counter-card p-5">
       <div class="mb-4 flex items-center justify-between">
         <div class="text-lg font-extrabold text-counter-ink">{selected.parent_table_id ? 'Seat' : 'Table'} {selected.label}</div>
         <button class="text-sm font-bold text-counter-muted-2" on:click={() => (selectedId = null)}>Close</button>
@@ -284,7 +284,7 @@
       <div class="mb-5 flex gap-2" role="group" aria-labelledby="table-shape-label">
         <button
           class="h-11 flex-1 rounded-lg text-sm font-bold {selected.shape === 'square'
-            ? 'bg-counter-ink text-white'
+            ? 'bg-counter-orange text-black'
             : 'bg-counter-paper text-counter-muted-2'}"
           on:click={() => setShape('square')}
         >
@@ -292,7 +292,7 @@
         </button>
         <button
           class="h-11 flex-1 rounded-lg text-sm font-bold {selected.shape === 'round'
-            ? 'bg-counter-ink text-white'
+            ? 'bg-counter-orange text-black'
             : 'bg-counter-paper text-counter-muted-2'}"
           on:click={() => setShape('round')}
         >
@@ -306,7 +306,7 @@
       <div class="mb-1 flex gap-2" role="group" aria-labelledby="table-orderable-label">
         <button
           class="h-11 flex-1 rounded-lg text-sm font-bold {selected.orderable
-            ? 'bg-counter-ink text-white'
+            ? 'bg-counter-orange text-black'
             : 'bg-counter-paper text-counter-muted-2'}"
           on:click={() => updateSelected({ orderable: 1 })}
         >
@@ -314,7 +314,7 @@
         </button>
         <button
           class="h-11 flex-1 rounded-lg text-sm font-bold {!selected.orderable
-            ? 'bg-counter-ink text-white'
+            ? 'bg-counter-orange text-black'
             : 'bg-counter-paper text-counter-muted-2'}"
           on:click={() => updateSelected({ orderable: 0 })}
         >
@@ -338,7 +338,7 @@
             bind:value={seatsInput}
           />
           <button
-            class="h-11 rounded-lg bg-counter-ink px-4 text-sm font-bold text-white disabled:opacity-50"
+            class="h-11 rounded-lg bg-counter-orange px-4 text-sm font-bold text-black disabled:opacity-50"
             disabled={seatsSaving || Number(seatsInput) === seatCount}
             on:click={updateSeats}
           >

@@ -6,7 +6,7 @@
   export let rows: Record<string, unknown>[];
 </script>
 
-<div class="overflow-x-auto rounded-2xl border border-counter-line bg-white">
+<div class="overflow-x-auto rounded-2xl border border-counter-line bg-counter-card">
   <table class="w-full text-[15px]">
     <thead>
       <tr class="border-b border-counter-paper text-xs font-bold uppercase tracking-wide text-counter-muted">

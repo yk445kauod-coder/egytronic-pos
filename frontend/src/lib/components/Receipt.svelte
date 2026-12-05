@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import type { CombinedLine } from '$lib/orders';
   import { roundCents } from '$lib/orders';
 
@@ -44,7 +45,7 @@
   {#each lines as line}
     <div class="flex justify-between gap-2">
       <span>{line.quantity}x {line.name}</span>
-      <span class="flex-none">${(line.unit_price * line.quantity).toFixed(2)}</span>
+      <span class="flex-none">{money((line.unit_price * line.quantity))}</span>
     </div>
     {#if line.note}
       <div class="pl-3 text-xs">- {line.note}</div>
@@ -54,26 +55,26 @@
   <div class="my-2 border-t border-dashed border-black"></div>
 
   {#if adjustments > 0}
-    <div class="flex justify-between"><span>Voids/comps/discounts</span><span>-${adjustments.toFixed(2)}</span></div>
+    <div class="flex justify-between"><span>Voids/comps/discounts</span><span>-{money(adjustments)}</span></div>
   {/if}
-  <div class="flex justify-between"><span>Subtotal</span><span>${totals.subtotal.toFixed(2)}</span></div>
-  <div class="flex justify-between"><span>Tax ({(taxRate * 100).toFixed(2)}%)</span><span>${totals.tax.toFixed(2)}</span></div>
+  <div class="flex justify-between"><span>Subtotal</span><span>{money(totals.subtotal)}</span></div>
+  <div class="flex justify-between"><span>VAT ({(taxRate * 100).toFixed(2)}%)</span><span>{money(totals.tax)}</span></div>
   {#if cardFee > 0}
-    <div class="flex justify-between"><span>Card processing fee</span><span>${cardFee.toFixed(2)}</span></div>
+    <div class="flex justify-between"><span>Card processing fee</span><span>{money(cardFee)}</span></div>
   {/if}
   {#if tipAmount > 0}
-    <div class="flex justify-between"><span>Tip</span><span>${tipAmount.toFixed(2)}</span></div>
+    <div class="flex justify-between"><span>Tip</span><span>{money(tipAmount)}</span></div>
   {/if}
   {#if !settled && ccFeePercent > 0}
     <div class="mt-1 flex justify-between text-base font-extrabold">
-      <span>Pay with Cash</span><span>${totals.total.toFixed(2)}</span>
+      <span>Pay with Cash</span><span>{money(totals.total)}</span>
     </div>
     <div class="flex justify-between text-base font-extrabold">
-      <span>Pay with Card (+{(ccFeePercent * 100).toFixed(1)}% fee)</span><span>${cardTotal.toFixed(2)}</span>
+      <span>Pay with Card (+{(ccFeePercent * 100).toFixed(1)}% fee)</span><span>{money(cardTotal)}</span>
     </div>
   {:else}
     <div class="mt-1 flex justify-between text-base font-extrabold">
-      <span>{settled ? 'Total' : 'Amount Due'}</span><span>${(totals.total + cardFee + tipAmount).toFixed(2)}</span>
+      <span>{settled ? 'Total' : 'Amount Due'}</span><span>{money((totals.total + cardFee + tipAmount))}</span>
     </div>
   {/if}
 

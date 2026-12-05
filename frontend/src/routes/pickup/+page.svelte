@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { apiJson } from '$lib/api';
@@ -61,11 +62,11 @@
 </script>
 
 <svelte:head>
-  <title>Pickup · OpenEats</title>
+  <title>Pickup · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-screen flex-col overflow-hidden">
-  <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-white px-4 sm:px-5">
+  <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-counter-card px-4 sm:px-5">
     <div class="text-lg font-extrabold text-counter-ink">Pickup</div>
     <div class="font-mono text-sm text-counter-muted">{orders.length} open</div>
     <div class="flex-1"></div>
@@ -84,7 +85,7 @@
     {:else}
       <div class="mx-auto flex max-w-2xl flex-col gap-3">
         {#each sorted as order (order.id)}
-          <div class="flex items-center gap-4 rounded-2xl border border-counter-line bg-white p-4">
+          <div class="flex items-center gap-4 rounded-2xl border border-counter-line bg-counter-card p-4">
             <div class="min-w-0 flex-1">
               <div class="mb-1 flex items-center gap-2">
                 <TypeBadge type={order.type} />
@@ -101,9 +102,9 @@
               </div>
             </div>
             <div class="flex-none text-right">
-              <div class="mb-2 font-mono text-lg font-extrabold text-counter-ink">${order.total.toFixed(2)}</div>
+              <div class="mb-2 font-mono text-lg font-extrabold text-counter-ink">{money(order.total)}</div>
               <button
-                class="h-11 rounded-lg bg-counter-paid px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0F5D3F]"
+                class="h-11 rounded-lg bg-counter-paid px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#17845A]"
                 on:click={() => goto(`/checkout?order=${order.id}`)}
               >
                 Charge →

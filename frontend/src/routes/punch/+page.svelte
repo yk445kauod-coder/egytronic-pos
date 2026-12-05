@@ -80,18 +80,18 @@
 </script>
 
 <svelte:head>
-  <title>Time Clock · OpenEats</title>
+  <title>Time Clock · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-screen flex-col overflow-hidden">
-  <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-white px-4 sm:px-5">
+  <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-counter-card px-4 sm:px-5">
     <div class="text-lg font-extrabold text-counter-ink">Time Clock</div>
     <div class="flex-1"></div>
     <TopBarNav links={navLinks} />
   </div>
 
   <div class="flex flex-1 flex-col items-center justify-center gap-6 overflow-y-auto p-6 lg:flex-row lg:items-stretch">
-    <div class="w-full max-w-[360px] rounded-2xl border border-counter-line bg-white p-8">
+    <div class="w-full max-w-[360px] rounded-2xl border border-counter-line bg-counter-card p-8">
       <div class="mb-5 text-center font-mono text-xs text-counter-muted">Enter your PIN, then Clock In or Clock Out</div>
 
       <div class="mb-5 flex justify-center gap-3">
@@ -122,7 +122,7 @@
           Clock In →
         </button>
         <button
-          class="h-14 rounded-xl bg-counter-ink text-sm font-extrabold text-white disabled:opacity-40"
+          class="h-14 rounded-xl bg-counter-orange text-sm font-extrabold text-black disabled:opacity-40"
           disabled={submitting || pin.length < 4}
           on:click={() => punch('clock-out')}
         >
@@ -131,7 +131,7 @@
       </div>
     </div>
 
-    <div class="w-full max-w-[360px] rounded-2xl border border-counter-line bg-white p-6">
+    <div class="w-full max-w-[360px] rounded-2xl border border-counter-line bg-counter-card p-6">
       <div class="mb-3 text-sm font-extrabold text-counter-ink">On shift now</div>
       {#if onShift.length === 0}
         <div class="py-6 text-center text-sm text-counter-muted">Nobody's clocked in right now.</div>

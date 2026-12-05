@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { apiJson } from '$lib/api';
@@ -14,7 +15,7 @@
     { key: 'month', label: 'Month' },
   ];
 
-  const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+  const fmt = (n: number) => `EGP ${n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
   const fmtPct = (n: number) => `${n.toFixed(1)}%`;
 
   interface DashboardResponse {
@@ -106,18 +107,18 @@
 </script>
 
 <svelte:head>
-  <title>Dashboard · OpenEats</title>
+  <title>Dashboard · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-screen flex-col overflow-hidden">
   <!-- top bar -->
-  <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-white px-4 sm:px-5">
+  <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-counter-card px-4 sm:px-5">
     <div class="text-lg font-extrabold text-counter-ink">Dashboard</div>
     <div class="flex-1"></div>
     <div class="flex gap-1.5 rounded-xl bg-counter-tabs p-1.5">
       {#each ranges as r (r.key)}
         <button
-          class="rounded-lg px-3.5 py-2 text-sm font-bold {range === r.key ? 'bg-counter-ink text-white' : 'text-counter-muted-2'}"
+          class="rounded-lg px-3.5 py-2 text-sm font-bold {range === r.key ? 'bg-counter-orange text-black' : 'text-counter-muted-2'}"
           on:click={() => (range = r.key)}
         >
           {r.label}
@@ -153,18 +154,18 @@
       <KpiCard
         label="Orders"
         value={(dashboard?.kpis.orders ?? 0).toLocaleString()}
-        sub={`$${(dashboard?.kpis.avgTicket ?? 0).toFixed(2)} avg ticket`}
+        sub={`${money((dashboard?.kpis.avgTicket ?? 0))} avg ticket`}
       />
     </div>
 
     <!-- middle row -->
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1.7fr_1fr]">
       <!-- bar chart -->
-      <div class="rounded-2xl border border-counter-line bg-white p-5">
+      <div class="rounded-2xl border border-counter-line bg-counter-card p-5">
         <div class="mb-4 flex items-center justify-between">
           <div class="text-[15px] font-bold text-counter-ink">Sales vs. food cost (last 7 days)</div>
           <div class="flex items-center gap-4 text-xs font-semibold text-counter-muted-2">
-            <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-counter-ink"></span>Sales</span>
+            <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-counter-orange"></span>Sales</span>
             <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-counter-orange"></span>Food cost</span>
           </div>
         </div>
@@ -172,7 +173,7 @@
           {#each weekBars as day, i (i)}
             <div class="flex flex-1 flex-col items-center gap-1.5">
               <div class="flex h-32 w-full items-end justify-center gap-1">
-                <div class="w-5 rounded-t bg-counter-ink" style="height: {day.salesPct}%"></div>
+                <div class="w-5 rounded-t bg-counter-orange" style="height: {day.salesPct}%"></div>
                 <div class="w-5 rounded-t bg-counter-orange" style="height: {day.foodCostPct}%"></div>
               </div>
               <div class="font-mono text-[11px] text-counter-muted">{day.label}</div>
@@ -182,7 +183,7 @@
       </div>
 
       <!-- low stock -->
-      <div class="rounded-2xl border border-counter-line bg-white p-5">
+      <div class="rounded-2xl border border-counter-line bg-counter-card p-5">
         <div class="mb-4 flex items-center gap-2.5">
           <div class="flex h-[22px] w-[22px] items-center justify-center rounded-md bg-[#FEF0E9] text-sm font-extrabold text-[#C2410C]">!</div>
           <div class="text-[15px] font-bold text-counter-ink">Low stock</div>
@@ -225,7 +226,7 @@
     </div>
 
     <!-- margin table -->
-    <div class="rounded-2xl border border-counter-line bg-white p-5">
+    <div class="rounded-2xl border border-counter-line bg-counter-card p-5">
       <div class="grid grid-cols-[2fr_1fr_1fr_1fr_1.4fr] gap-2 border-b border-counter-paper pb-3 text-xs font-bold uppercase tracking-wide text-counter-muted">
         <div>Item</div>
         <div>Price</div>
@@ -239,8 +240,8 @@
       {#each dashboard?.marginTable ?? [] as row (row.id)}
         <div class="grid grid-cols-[2fr_1fr_1fr_1fr_1.4fr] items-center gap-2 border-b border-counter-paper py-3 text-[15px]">
           <div class="font-semibold text-counter-ink">{row.name}</div>
-          <div class="font-mono text-counter-muted-2">${row.price.toFixed(2)}</div>
-          <div class="font-mono text-counter-muted-2">${row.foodCost.toFixed(2)}</div>
+          <div class="font-mono text-counter-muted-2">{money(row.price)}</div>
+          <div class="font-mono text-counter-muted-2">{money(row.foodCost)}</div>
           <div class="font-mono text-counter-muted-2">{row.sold}</div>
           <div class="flex items-center gap-2">
             <div class="h-[7px] w-[54px] overflow-hidden rounded-full {row.marginPct >= 60 ? 'bg-[#E7F7EE]' : 'bg-[#FFF7E6]'}">
@@ -259,7 +260,7 @@
 
     {#if $settings.accept_tips}
       <!-- tips by server -->
-      <div class="rounded-2xl border border-counter-line bg-white p-5">
+      <div class="rounded-2xl border border-counter-line bg-counter-card p-5">
         <div class="mb-4 text-[15px] font-bold text-counter-ink">Tips by server &amp; payment method</div>
         <div class="grid grid-cols-[2fr_1fr_1fr_1fr] gap-2 border-b border-counter-paper pb-3 text-xs font-bold uppercase tracking-wide text-counter-muted">
           <div>Server</div>
@@ -273,9 +274,9 @@
         {#each dashboard?.tipsByServer ?? [] as row (row.server)}
           <div class="grid grid-cols-[2fr_1fr_1fr_1fr] items-center gap-2 border-b border-counter-paper py-3 text-[15px]">
             <div class="font-semibold text-counter-ink">{row.server}</div>
-            <div class="font-mono text-counter-muted-2">${row.cashTips.toFixed(2)}</div>
-            <div class="font-mono text-counter-muted-2">${row.cardTips.toFixed(2)}</div>
-            <div class="font-mono font-extrabold text-counter-ink">${row.totalTips.toFixed(2)}</div>
+            <div class="font-mono text-counter-muted-2">{money(row.cashTips)}</div>
+            <div class="font-mono text-counter-muted-2">{money(row.cardTips)}</div>
+            <div class="font-mono font-extrabold text-counter-ink">{money(row.totalTips)}</div>
           </div>
         {/each}
       </div>

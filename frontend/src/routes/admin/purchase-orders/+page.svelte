@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { apiJson } from '$lib/api';
@@ -194,7 +195,7 @@
 </script>
 
 <svelte:head>
-  <title>Purchase Orders · Admin · OpenEats</title>
+  <title>Purchase Orders · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-full">
@@ -216,7 +217,7 @@
     {#if loading}
       <div class="text-sm text-counter-muted">Loading…</div>
     {:else}
-      <div class="overflow-hidden rounded-2xl border border-counter-line bg-white">
+      <div class="overflow-hidden rounded-2xl border border-counter-line bg-counter-card">
         <div class="grid grid-cols-[1.5fr_1fr_1fr_1fr_1fr_1fr] gap-2 border-b border-counter-paper bg-counter-cream px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-counter-muted">
           <div>Vendor</div>
           <div>Order #</div>
@@ -230,12 +231,12 @@
             <div class="font-semibold text-counter-ink">{po.vendor_name}</div>
             <div class="font-mono text-sm text-counter-muted-2">{po.order_number ?? '—'}</div>
             <div><span class="rounded-full px-2.5 py-0.5 text-xs font-bold {statusColor[po.status]}">{statusLabel[po.status]}</span></div>
-            <div class="font-mono text-counter-muted-2">${po.total.toFixed(2)}</div>
+            <div class="font-mono text-counter-muted-2">{money(po.total)}</div>
             <div class="font-mono text-xs text-counter-muted">{new Date(po.created_at).toLocaleDateString()}</div>
             <div class="flex justify-end">
               {#if po.status === 'ordered'}
                 <button
-                  class="rounded-lg bg-counter-ink px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                  class="rounded-lg bg-counter-orange px-3 py-1.5 text-xs font-bold text-black disabled:opacity-50"
                   disabled={receivingId === po.id}
                   on:click={() => markReceived(po)}
                 >
@@ -253,7 +254,7 @@
   </div>
 
   {#if formOpen}
-    <div class="flex w-[420px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-white p-5">
+    <div class="flex w-[420px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-counter-card p-5">
       <div class="mb-4 flex items-center justify-between">
         <div class="text-lg font-extrabold text-counter-ink">New purchase order</div>
         <button class="text-sm font-bold text-counter-muted-2" on:click={() => (formOpen = false)}>Close</button>

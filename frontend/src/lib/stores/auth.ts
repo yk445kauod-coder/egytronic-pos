@@ -13,7 +13,7 @@ export interface AuthState {
   user: AuthUser | null;
 }
 
-const STORAGE_KEY = 'openeats_auth';
+const STORAGE_KEY = 'egytronic_auth';
 
 function loadInitial(): AuthState {
   if (typeof localStorage === 'undefined') return { token: null, user: null };

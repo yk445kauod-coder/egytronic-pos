@@ -7,9 +7,9 @@
     'inline-flex items-center justify-center gap-2 rounded-xl font-extrabold transition-transform active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100';
 
   const variants = {
-    primary: 'bg-counter-orange text-white shadow-[0_3px_0_#B23C14]',
-    secondary: 'bg-white border-[1.5px] border-counter-dashed text-counter-ink font-bold',
-    success: 'bg-counter-paid text-white shadow-[0_3px_0_#0F5D3F]',
+    primary: 'bg-counter-orange text-black shadow-[0_3px_0_#CC5500]',
+    secondary: 'bg-counter-card border-[1.5px] border-counter-dashed text-counter-ink font-bold',
+    success: 'bg-counter-paid text-white shadow-[0_3px_0_#17845A]',
   };
 
   const sizes = {

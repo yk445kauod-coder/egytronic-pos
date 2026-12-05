@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tr } from '$lib/i18n';
+  import { money } from '$lib/money';
   import { createEventDispatcher } from 'svelte';
   import type { CartLine, OrderType } from '$lib/mockData';
   import { settings } from '$lib/stores/settings';
@@ -76,7 +78,7 @@
   <div class="flex-none border-b border-[#eee6d8] px-5 py-4">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="text-lg font-extrabold text-counter-ink">Order</div>
+        <div class="text-lg font-extrabold text-counter-ink">{$tr('Order')}</div>
         {#if cart.length > 0}
           <button
             class="rounded-lg px-2 py-1.5 text-xs font-bold text-counter-muted-2 hover:text-counter-orange-dark"
@@ -92,14 +94,14 @@
 
   <div class="flex-1 overflow-y-auto px-3 py-2">
     {#if cart.length === 0}
-      <div class="px-5 py-10 text-center text-sm text-counter-muted">Tap a menu item to add it to the order.</div>
+      <div class="px-5 py-10 text-center text-sm text-counter-muted">{$tr('Tap a menu item to add it to the order.')}</div>
     {/if}
     {#each cart as line (line.menu_item_id)}
       <div class="flex items-center gap-3 border-b border-counter-paper px-2 py-3">
         <div class="min-w-0 flex-1">
           <div class="text-base font-bold text-counter-ink">{line.name}</div>
           <div class="mt-0.5 font-mono text-xs text-counter-muted">
-            ${line.unit_price.toFixed(2)} ea{line.note ? ` · ${line.note}` : ''}
+            {money(line.unit_price)} ea{line.note ? ` · ${line.note}` : ''}
           </div>
           <button
             class="mt-1.5 h-11 rounded-lg bg-counter-paper px-4 text-sm font-bold text-counter-ink"
@@ -124,7 +126,7 @@
           </button>
         </div>
         <div class="w-[58px] text-right font-mono text-base font-bold text-counter-ink">
-          ${(line.unit_price * line.quantity).toFixed(2)}
+          {money((line.unit_price * line.quantity))}
         </div>
       </div>
     {/each}
@@ -132,13 +134,13 @@
 
   <div class="flex-none border-t border-[#eee6d8] px-5 py-4">
     <div class="mb-1.5 flex justify-between text-sm text-counter-muted-2">
-      <span>Subtotal</span><span class="font-mono">${totals.subtotal.toFixed(2)}</span>
+      <span>{$tr('Subtotal')}</span><span class="font-mono">{money(totals.subtotal)}</span>
     </div>
     <div class="mb-2.5 flex justify-between text-sm text-counter-muted-2">
-      <span>Tax ({($settings.tax_rate * 100).toFixed(2)}%)</span><span class="font-mono">${totals.tax.toFixed(2)}</span>
+      <span>{$tr('VAT')} ({($settings.tax_rate * 100).toFixed(2)}%)</span><span class="font-mono">{money(totals.tax)}</span>
     </div>
     <div class="mb-3.5 flex justify-between text-xl font-extrabold text-counter-ink">
-      <span>Total</span><span class="font-mono">${totals.total.toFixed(2)}</span>
+      <span>{$tr('Total')}</span><span class="font-mono">{money(totals.total)}</span>
     </div>
     <Button
       variant="primary"
@@ -161,20 +163,20 @@
     on:click|self={() => (customizeFor = null)}
     on:keydown={(e) => e.key === 'Escape' && (customizeFor = null)}
   >
-    <div class="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 sm:w-[420px] sm:rounded-2xl">
+    <div class="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-counter-card p-5 sm:w-[420px] sm:rounded-2xl">
       <div class="mb-4 flex items-center justify-between">
         <div class="text-lg font-extrabold text-counter-ink">{customizeFor.name}</div>
-        <button class="text-sm font-bold text-counter-muted-2" on:click={() => (customizeFor = null)}>Close</button>
+        <button class="text-sm font-bold text-counter-muted-2" on:click={() => (customizeFor = null)}>{$tr('Close')}</button>
       </div>
 
       {#if customizeFor.options?.length}
-        <div class="mb-2 text-xs font-bold uppercase tracking-wide text-counter-muted">Quick customizations</div>
+        <div class="mb-2 text-xs font-bold uppercase tracking-wide text-counter-muted">{$tr('Quick customizations')}</div>
         <div class="mb-4 flex flex-wrap gap-2">
           {#each customizeFor.options as option (option.id)}
             <button
               class="h-11 rounded-full border-2 px-4 text-sm font-bold {selectedLabels.has(option.label)
-                ? 'border-counter-orange bg-counter-orange text-white'
-                : 'border-counter-line bg-white text-counter-ink'}"
+                ? 'border-counter-orange bg-counter-orange text-black'
+                : 'border-counter-line bg-counter-card text-counter-ink'}"
               on:click={() => toggleOption(option.label)}
             >
               {option.label}
@@ -183,14 +185,14 @@
         </div>
       {/if}
 
-      <div class="mb-2 text-xs font-bold uppercase tracking-wide text-counter-muted">Note for the kitchen</div>
+      <div class="mb-2 text-xs font-bold uppercase tracking-wide text-counter-muted">{$tr('Note for the kitchen')}</div>
       <textarea
         class="mb-4 h-24 w-full rounded-lg border border-counter-line bg-counter-paper p-3 text-[15px] text-counter-ink"
         bind:value={freeText}
         placeholder="Anything else the kitchen should know"
       ></textarea>
 
-      <Button variant="primary" size="lg" fullWidth on:click={saveCustomize}>Done</Button>
+      <Button variant="primary" size="lg" fullWidth on:click={saveCustomize}>{$tr('Done')}</Button>
     </div>
   </div>
 {/if}

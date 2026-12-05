@@ -23,9 +23,9 @@
 
 <div class="flex h-screen overflow-hidden bg-counter-paper">
   <!-- sidebar -->
-  <div class="flex w-[220px] flex-none flex-col border-r border-counter-line bg-white">
+  <div class="flex w-[220px] flex-none flex-col border-r border-counter-line bg-counter-card">
     <div class="flex h-16 flex-none items-center gap-2.5 border-b border-counter-line px-5">
-      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-counter-ink text-lg font-black text-white">
+      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-counter-orange text-lg font-black text-black">
         A
       </div>
       <div class="text-[15px] font-extrabold text-counter-ink">Admin</div>
@@ -36,7 +36,7 @@
         <a
           href={item.href}
           class="block rounded-lg px-3.5 py-2.5 text-sm font-bold {pathname === item.href || pathname.startsWith(item.href + '/')
-            ? 'bg-counter-ink text-white'
+            ? 'bg-counter-orange text-black'
             : 'text-counter-muted-2 hover:bg-counter-tabs'}"
         >
           {item.label}

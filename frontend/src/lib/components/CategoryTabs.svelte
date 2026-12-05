@@ -11,8 +11,8 @@
   {#each items as item}
     <button
       class="rounded-lg px-4 py-2.5 text-sm font-bold transition-colors {item === active
-        ? 'bg-counter-ink text-white'
-        : 'border border-counter-line bg-white text-counter-muted-2'}"
+        ? 'bg-counter-orange text-black'
+        : 'border border-counter-line bg-counter-card text-counter-muted-2'}"
       on:click={() => dispatch('select', item)}
     >
       {item}

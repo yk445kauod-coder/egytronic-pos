@@ -8,8 +8,8 @@
 
 <div
   class="rounded-2xl border p-5 {inverted
-    ? 'border-transparent bg-counter-ink'
-    : 'border-counter-line bg-white'}"
+    ? 'border-transparent bg-counter-orange'
+    : 'border-counter-line bg-counter-card'}"
 >
   <div class="text-[13px] font-semibold {inverted ? 'text-counter-faint' : 'text-counter-muted'}">{label}</div>
   <div class="mt-1 font-mono text-[32px] font-black tracking-tight {inverted ? 'text-white' : 'text-counter-ink'}">

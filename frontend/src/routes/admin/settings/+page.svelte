@@ -198,7 +198,7 @@
 </script>
 
 <svelte:head>
-  <title>Settings · Admin · OpenEats</title>
+  <title>Settings · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="max-w-[520px] p-6">
@@ -207,7 +207,7 @@
   {#if loading}
     <div class="text-sm text-counter-muted">Loading…</div>
   {:else}
-    <div class="rounded-2xl border border-counter-line bg-white p-6">
+    <div class="rounded-2xl border border-counter-line bg-counter-card p-6">
       <label for="settings-name" class="mb-1 block text-xs font-bold uppercase tracking-wide text-counter-muted">Restaurant name</label>
       <input
         id="settings-name"
@@ -245,15 +245,15 @@
             <span class="text-[15px] font-semibold text-counter-ink">{row.label}</span>
             <div class="flex gap-2">
               <button
-                class="h-9 rounded-lg px-3 text-sm font-bold {row.value ? 'bg-counter-ink text-white' : 'bg-white text-counter-muted-2'}"
+                class="h-9 rounded-lg px-3 text-sm font-bold {row.value ? 'bg-counter-orange text-black' : 'bg-counter-card text-counter-muted-2'}"
                 on:click={() => toggleService(row.key, true)}
               >
                 On
               </button>
               <button
                 class="h-9 rounded-lg px-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40 {!row.value
-                  ? 'bg-counter-ink text-white'
-                  : 'bg-white text-counter-muted-2'}"
+                  ? 'bg-counter-orange text-black'
+                  : 'bg-counter-card text-counter-muted-2'}"
                 disabled={row.value && enabledServiceCount <= 1}
                 on:click={() => toggleService(row.key, false)}
               >
@@ -272,13 +272,13 @@
             <span class="text-[15px] font-semibold text-counter-ink">{row.label}</span>
             <div class="flex gap-2">
               <button
-                class="h-9 rounded-lg px-3 text-sm font-bold {row.value ? 'bg-counter-ink text-white' : 'bg-white text-counter-muted-2'}"
+                class="h-9 rounded-lg px-3 text-sm font-bold {row.value ? 'bg-counter-orange text-black' : 'bg-counter-card text-counter-muted-2'}"
                 on:click={() => toggleFlag(row.key, true)}
               >
                 On
               </button>
               <button
-                class="h-9 rounded-lg px-3 text-sm font-bold {!row.value ? 'bg-counter-ink text-white' : 'bg-white text-counter-muted-2'}"
+                class="h-9 rounded-lg px-3 text-sm font-bold {!row.value ? 'bg-counter-orange text-black' : 'bg-counter-card text-counter-muted-2'}"
                 on:click={() => toggleFlag(row.key, false)}
               >
                 Off
@@ -340,7 +340,7 @@
         Clear demo data removes every current menu item and table (the same reversible "Remove" each already
         supports, just applied to all of them at once). Since there's no way to tell seeded items apart from ones
         you've since added, this clears your <em>entire</em> current menu and floor plan — not just the original
-        taco-shop demo — so only run it once, before taking real orders. Order history and past receipts are not
+        sample-menu demo — so only run it once, before taking real orders. Order history and past receipts are not
         affected.
       </p>
       {#if cleared}
@@ -353,7 +353,7 @@
         </label>
         <input
           id="settings-confirm"
-          class="mb-3 h-11 w-full rounded-lg border border-[#F5C2A6] bg-white px-3 text-[15px] text-counter-ink"
+          class="mb-3 h-11 w-full rounded-lg border border-[#F5C2A6] bg-counter-card px-3 text-[15px] text-counter-ink"
           bind:value={confirmText}
         />
         {#if clearError}
@@ -384,7 +384,7 @@
         </label>
         <input
           id="settings-confirm-tx"
-          class="mb-3 h-11 w-full rounded-lg border border-[#F5C2A6] bg-white px-3 text-[15px] text-counter-ink"
+          class="mb-3 h-11 w-full rounded-lg border border-[#F5C2A6] bg-counter-card px-3 text-[15px] text-counter-ink"
           bind:value={confirmTextTx}
         />
         {#if clearErrorTx}

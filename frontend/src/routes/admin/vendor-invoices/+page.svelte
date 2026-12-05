@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import { onMount } from 'svelte';
   import { apiJson } from '$lib/api';
   import Button from '$lib/components/Button.svelte';
@@ -114,7 +115,7 @@
 </script>
 
 <svelte:head>
-  <title>Vendor Invoices · Admin · OpenEats</title>
+  <title>Vendor Invoices · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-full">
@@ -131,7 +132,7 @@
     {#if loading}
       <div class="text-sm text-counter-muted">Loading…</div>
     {:else}
-      <div class="overflow-hidden rounded-2xl border border-counter-line bg-white">
+      <div class="overflow-hidden rounded-2xl border border-counter-line bg-counter-card">
         <div class="grid grid-cols-[1.5fr_1fr_1fr_1fr_1fr_1fr] gap-2 border-b border-counter-paper px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-counter-muted">
           <div>Vendor</div>
           <div>Invoice #</div>
@@ -145,7 +146,7 @@
             <div class="font-semibold text-counter-ink">{inv.vendor_name}</div>
             <div class="font-mono text-sm text-counter-muted-2">{inv.invoice_number ?? '—'}</div>
             <div class="font-mono text-sm {inv.is_overdue ? 'font-bold text-counter-orange-dark' : 'text-counter-muted-2'}">{inv.due_date}</div>
-            <div class="font-mono text-counter-muted-2">${inv.amount.toFixed(2)}</div>
+            <div class="font-mono text-counter-muted-2">{money(inv.amount)}</div>
             <div>
               {#if inv.status === 'paid'}
                 <span class="rounded-full bg-[#E7F7EE] px-2.5 py-0.5 text-xs font-bold text-counter-paid">Paid</span>
@@ -172,7 +173,7 @@
   </div>
 
   {#if formOpen}
-    <div class="flex w-[360px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-white p-5">
+    <div class="flex w-[360px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-counter-card p-5">
       <div class="mb-4 flex items-center justify-between">
         <div class="text-lg font-extrabold text-counter-ink">Add invoice</div>
         <button class="text-sm font-bold text-counter-muted-2" on:click={() => (formOpen = false)}>Close</button>

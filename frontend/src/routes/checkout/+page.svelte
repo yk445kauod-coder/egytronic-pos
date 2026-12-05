@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import { tick } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
@@ -152,7 +153,7 @@
 
   $: owedWithExtras = roundCents(owed + tipAmount + cardFeeAmount);
 
-  $: tendered = entry ? Number(entry) : Math.ceil(owedWithExtras / 10) * 10 + 10; // defaults to the $40 quick-cash suggestion
+  $: tendered = entry ? Number(entry) : Math.ceil(owedWithExtras / 10) * 10 + 10; // defaults to the next round-figure cash suggestion
   $: changeDue = roundCents(Math.max(0, tendered - owedWithExtras));
   // Compare rounded-to-the-cent values on both sides — otherwise a guest
   // typing the exact total can be rejected by leftover floating-point noise
@@ -271,13 +272,13 @@
 </script>
 
 <svelte:head>
-  <title>Checkout · OpenEats</title>
+  <title>Checkout · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-screen flex-col overflow-hidden lg:flex-row">
   <!-- summary panel -->
   <div class="flex min-w-0 flex-1 flex-col">
-    <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-white px-4 sm:px-5">
+    <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-counter-card px-4 sm:px-5">
       <button
         class="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-counter-paper text-lg font-bold text-counter-ink"
         on:click={() => goto(returnTo)}
@@ -329,11 +330,11 @@
                 {#if line.note}
                   <div class="font-mono text-xs text-[#FB7A3C]">{line.note}</div>
                 {:else}
-                  <div class="font-mono text-xs text-counter-muted">${line.unit_price.toFixed(2)} ea</div>
+                  <div class="font-mono text-xs text-counter-muted">{money(line.unit_price)} ea</div>
                 {/if}
               </div>
             </div>
-            <div class="font-mono text-lg font-bold text-counter-ink">${(line.unit_price * line.quantity).toFixed(2)}</div>
+            <div class="font-mono text-lg font-bold text-counter-ink">{money((line.unit_price * line.quantity))}</div>
           </div>
         {/each}
       {/if}
@@ -342,37 +343,37 @@
     <div class="flex-none border-t border-counter-line bg-counter-cream px-4 py-5 sm:px-5">
       {#if adjustmentTotal > 0}
         <div class="mb-1.5 flex justify-between text-[15px] text-counter-orange-dark">
-          <span>Voids/comps/discounts</span><span class="font-mono">-${adjustmentTotal.toFixed(2)}</span>
+          <span>Voids/comps/discounts</span><span class="font-mono">-{money(adjustmentTotal)}</span>
         </div>
       {/if}
       <div class="mb-1.5 flex justify-between text-[15px] text-counter-muted-2">
-        <span>Subtotal</span><span class="font-mono">${totals.subtotal.toFixed(2)}</span>
+        <span>Subtotal</span><span class="font-mono">{money(totals.subtotal)}</span>
       </div>
       <div class="flex justify-between text-[15px] text-counter-muted-2">
-        <span>Tax ({($settings.tax_rate * 100).toFixed(2)}%)</span><span class="font-mono">${totals.tax.toFixed(2)}</span>
+        <span>VAT ({($settings.tax_rate * 100).toFixed(2)}%)</span><span class="font-mono">{money(totals.tax)}</span>
       </div>
       <div class="mt-3 flex justify-between border-t border-dashed border-counter-dashed pt-3 text-[28px] font-black text-counter-ink">
-        <span>Total</span><span class="font-mono">${totals.total.toFixed(2)}</span>
+        <span>Total</span><span class="font-mono">{money(totals.total)}</span>
       </div>
       {#if alreadyCollected > 0}
         <div class="mt-1.5 flex justify-between text-xs font-semibold text-counter-muted-2">
-          <span>Already collected</span><span class="font-mono">-${alreadyCollected.toFixed(2)}</span>
+          <span>Already collected</span><span class="font-mono">-{money(alreadyCollected)}</span>
         </div>
         <div class="flex justify-between text-xs font-bold text-counter-orange-dark">
-          <span>Remaining</span><span class="font-mono">${owed.toFixed(2)}</span>
+          <span>Remaining</span><span class="font-mono">{money(owed)}</span>
         </div>
       {/if}
     </div>
   </div>
 
   <!-- tender panel -->
-  <div class="flex flex-none flex-col gap-4 border-t border-counter-line bg-white p-5 lg:w-[452px] lg:border-l lg:border-t-0">
+  <div class="flex flex-none flex-col gap-4 border-t border-counter-line bg-counter-card p-5 lg:w-[452px] lg:border-l lg:border-t-0">
     {#if completed}
       <div class="flex flex-1 flex-col items-center justify-center gap-5 py-8 text-center">
         <div class="text-2xl font-extrabold text-counter-paid">Payment complete ✓</div>
-        <div class="font-mono text-sm text-counter-muted">Total charged: ${(totals.total + tipAmount + cardFeeAmount).toFixed(2)}</div>
+        <div class="font-mono text-sm text-counter-muted">Total charged: {money((totals.total + tipAmount + cardFeeAmount))}</div>
         <button
-          class="h-[68px] w-full rounded-xl bg-counter-ink text-lg font-extrabold text-white"
+          class="h-[68px] w-full rounded-xl bg-counter-orange text-lg font-extrabold text-black"
           on:click={() => window.print()}
         >
           Print Receipt →
@@ -397,7 +398,7 @@
         {#each tenderTabs as t (t.key)}
           <button
             class="h-14 rounded-xl text-[15px] font-bold {tenderType === t.key
-              ? 'bg-counter-ink text-white'
+              ? 'bg-counter-orange text-black'
               : 'bg-counter-paper text-counter-muted-2'}"
             on:click={() => (tenderType = t.key)}
           >
@@ -422,7 +423,7 @@
       {:else}
         <div class="rounded-xl border-2 border-counter-ink bg-counter-cream px-4 py-3 text-center">
           <div class="text-xs font-bold uppercase tracking-wide text-counter-muted">Total Due</div>
-          <div class="font-mono text-[42px] font-black leading-tight text-counter-ink">${owedWithExtras.toFixed(2)}</div>
+          <div class="font-mono text-[42px] font-black leading-tight text-counter-ink">{money(owedWithExtras)}</div>
         </div>
 
         {#if $settings.accept_tips}
@@ -432,7 +433,7 @@
               {#each tipPresets as pct}
                 <button
                   class="h-11 rounded-lg text-sm font-bold {tipPct === pct
-                    ? 'bg-counter-ink text-white'
+                    ? 'bg-counter-orange text-black'
                     : 'bg-counter-paper text-counter-ink'}"
                   on:click={() => {
                     tipPct = pct;
@@ -458,22 +459,22 @@
         <div class="rounded-xl border border-[#E7E0D1] bg-counter-cream p-4">
           {#if tipAmount > 0}
             <div class="flex items-baseline justify-between text-sm text-counter-muted-2">
-              <span>Tip</span><span class="font-mono">${tipAmount.toFixed(2)}</span>
+              <span>Tip</span><span class="font-mono">{money(tipAmount)}</span>
             </div>
           {/if}
           {#if cardFeeAmount > 0}
             <div class="flex items-baseline justify-between text-sm text-counter-muted-2">
-              <span>Card processing fee</span><span class="font-mono">${cardFeeAmount.toFixed(2)}</span>
+              <span>Card processing fee</span><span class="font-mono">{money(cardFeeAmount)}</span>
             </div>
           {/if}
           <div class="flex items-baseline justify-between">
             <span class="text-sm font-semibold text-counter-muted">Tendered</span>
-            <span class="font-mono text-[28px] font-extrabold text-counter-ink">${tendered.toFixed(2)}</span>
+            <span class="font-mono text-[28px] font-extrabold text-counter-ink">{money(tendered)}</span>
           </div>
           <div class="my-2 border-t border-dashed border-counter-dashed"></div>
           <div class="flex items-baseline justify-between">
             <span class="text-sm font-semibold text-counter-paid">Change due</span>
-            <span class="font-mono text-[28px] font-extrabold text-counter-paid">${changeDue.toFixed(2)}</span>
+            <span class="font-mono text-[28px] font-extrabold text-counter-paid">{money(changeDue)}</span>
           </div>
         </div>
 
@@ -481,13 +482,13 @@
           {#each quickCash as amt}
             <button
               class="h-11 rounded-lg text-sm font-bold {!entry && tendered === amt
-                ? 'bg-counter-ink text-white'
+                ? 'bg-counter-orange text-black'
                 : 'bg-counter-paper text-counter-ink'}"
               on:click={() => {
                 entry = String(amt);
               }}
             >
-              ${amt}
+              {amt}
             </button>
           {/each}
         </div>
@@ -495,11 +496,11 @@
         <Keypad on:press={(e) => pressKey(e.detail)} />
 
         <button
-          class="h-[68px] rounded-xl bg-counter-paid text-lg font-extrabold text-white shadow-[0_3px_0_#0F5D3F] disabled:opacity-50"
+          class="h-[68px] rounded-xl bg-counter-paid text-lg font-extrabold text-white shadow-[0_3px_0_#17845A] disabled:opacity-50"
           disabled={!canComplete || completing}
           on:click={complete}
         >
-          {completing ? 'Completing…' : `Tender $${tendered.toFixed(2)} · Complete`}
+          {completing ? 'Completing…' : `Tender ${money(tendered)} · Complete`}
         </button>
       {/if}
     {/if}

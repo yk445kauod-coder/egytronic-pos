@@ -58,7 +58,7 @@
 </script>
 
 <svelte:head>
-  <title>{entry?.title ?? 'Report'} · Admin · OpenEats</title>
+  <title>{entry?.title ?? 'Report'} · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="p-6">
@@ -72,14 +72,14 @@
       {#if entry.usesDateParam}
         <input
           type="date"
-          class="h-10 rounded-lg border border-counter-line bg-white px-3 text-sm text-counter-ink"
+          class="h-10 rounded-lg border border-counter-line bg-counter-card px-3 text-sm text-counter-ink"
           bind:value={date}
         />
       {:else if entry.rangeOptions}
         <div class="flex gap-1.5 rounded-xl bg-counter-tabs p-1.5">
           {#each entry.rangeOptions as r (r)}
             <button
-              class="rounded-lg px-3.5 py-2 text-sm font-bold {range === r ? 'bg-counter-ink text-white' : 'text-counter-muted-2'}"
+              class="rounded-lg px-3.5 py-2 text-sm font-bold {range === r ? 'bg-counter-orange text-black' : 'text-counter-muted-2'}"
               on:click={() => (range = r)}
             >
               {r}
@@ -90,7 +90,7 @@
 
       {#if entry.staffFilter}
         <select
-          class="h-10 rounded-lg border border-counter-line bg-white px-3 text-sm text-counter-ink"
+          class="h-10 rounded-lg border border-counter-line bg-counter-card px-3 text-sm text-counter-ink"
           bind:value={staffId}
         >
           <option value="">All staff</option>
@@ -111,7 +111,7 @@
       {#if entry.summaryFields}
         <div class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {#each entry.summaryFields as field (field.key)}
-            <div class="rounded-2xl border border-counter-line bg-white p-4">
+            <div class="rounded-2xl border border-counter-line bg-counter-card p-4">
               <div class="text-xs font-bold uppercase tracking-wide text-counter-muted">{field.label}</div>
               <div class="mt-1 font-mono text-xl font-extrabold text-counter-ink">{formatValue(data[field.key], field.format)}</div>
             </div>

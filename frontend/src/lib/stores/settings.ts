@@ -20,8 +20,8 @@ export interface PlatformSettings {
 // Fallbacks used only until the real settings load (or if the fetch fails) —
 // mirrors the previous hardcoded defaults so nothing looks broken mid-fetch.
 const DEFAULTS: PlatformSettings = {
-  tax_rate: 0.0825,
-  restaurant_name: 'El Camión',
+  tax_rate: 0.14,
+  restaurant_name: 'Egytronic',
   idle_timeout_minutes: 15,
   service_dine_in: true,
   service_to_go: true,

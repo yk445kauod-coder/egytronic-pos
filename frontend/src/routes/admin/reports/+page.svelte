@@ -13,7 +13,7 @@
 </script>
 
 <svelte:head>
-  <title>Reports · Admin · OpenEats</title>
+  <title>Reports · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="p-6">
@@ -26,7 +26,7 @@
         {#each group.reports as report (report.slug)}
           <a
             href={`/admin/reports/${report.slug}`}
-            class="rounded-2xl border border-counter-line bg-white p-4 hover:border-counter-orange"
+            class="rounded-2xl border border-counter-line bg-counter-card p-4 hover:border-counter-orange"
           >
             <div class="mb-1 text-[15px] font-bold text-counter-ink">{report.title}</div>
             <div class="text-sm text-counter-muted">{report.description}</div>

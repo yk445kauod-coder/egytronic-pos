@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import { onMount, tick } from 'svelte';
   import { goto } from '$app/navigation';
   import type { MockTable, TableStatus } from '$lib/mockData';
@@ -96,7 +97,7 @@
   });
 
   const legend: { label: string; class: string; status: TableStatus }[] = [
-    { label: 'Open', class: 'bg-white border-2 border-counter-dashed', status: 'open' },
+    { label: 'Open', class: 'bg-counter-card border-2 border-counter-dashed', status: 'open' },
     { label: 'Ordered', class: 'bg-counter-delivery', status: 'ordered' },
     { label: 'Cooking', class: 'bg-counter-dinein', status: 'cooking' },
     { label: 'Food ready', class: 'bg-counter-paid', status: 'ready' },
@@ -152,12 +153,12 @@
 </script>
 
 <svelte:head>
-  <title>Tables · OpenEats</title>
+  <title>Tables · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-screen flex-col overflow-hidden">
   <!-- top bar -->
-  <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-white px-4 sm:px-5">
+  <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-counter-card px-4 sm:px-5">
     <div class="text-lg font-extrabold text-counter-ink">Floor</div>
     <div class="font-mono text-sm text-counter-muted">{occupiedCount} of {orderableTables.length} occupied</div>
     <div class="flex-1"></div>
@@ -166,7 +167,7 @@
         <button
           type="button"
           class="flex items-center gap-1.5 rounded-lg border px-2 py-1 {statusFilter === l.status
-            ? 'border-counter-ink bg-counter-ink text-white'
+            ? 'border-counter-ink bg-counter-orange text-black'
             : 'border-transparent hover:bg-counter-tabs'}"
           on:click={() => toggleStatusFilter(l.status)}
         >
@@ -217,7 +218,7 @@
 
     <!-- selected table rail -->
     {#if selected}
-      <div class="flex-none border-t border-counter-line bg-white lg:w-[340px] lg:border-t-0 lg:border-l">
+      <div class="flex-none border-t border-counter-line bg-counter-card lg:w-[340px] lg:border-t-0 lg:border-l">
         <div class="border-b border-[#eee6d8] px-5 py-4">
           <div class="mb-1.5 flex items-center justify-between">
             <div class="text-xl font-extrabold text-counter-ink">Table {selected.id}</div>
@@ -236,7 +237,7 @@
                   <span class="font-mono text-counter-muted">{line.quantity}×</span>
                   {line.name}{line.note ? ` (${line.note})` : ''}
                 </span>
-                <span class="font-mono font-bold text-counter-ink">${(line.unit_price * line.quantity).toFixed(2)}</span>
+                <span class="font-mono font-bold text-counter-ink">{money((line.unit_price * line.quantity))}</span>
               </div>
             {/each}
           {:else if selected.status === 'open'}
@@ -249,7 +250,7 @@
         <div class="border-t border-[#eee6d8] px-5 py-4">
           <div class="mb-3.5 flex justify-between text-xl font-extrabold text-counter-ink">
             <span>Total</span>
-            <span class="font-mono">${(selected.total ?? 0).toFixed(2)}</span>
+            <span class="font-mono">{money((selected.total ?? 0))}</span>
           </div>
           {#if selected.order}
             <button

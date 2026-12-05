@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import { onMount } from 'svelte';
   import { apiJson } from '$lib/api';
   import Button from '$lib/components/Button.svelte';
@@ -129,7 +130,7 @@
 </script>
 
 <svelte:head>
-  <title>Inventory · Admin · OpenEats</title>
+  <title>Inventory · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-full">
@@ -146,7 +147,7 @@
     {#if loading}
       <div class="text-sm text-counter-muted">Loading…</div>
     {:else}
-      <div class="overflow-hidden rounded-2xl border border-counter-line bg-white">
+      <div class="overflow-hidden rounded-2xl border border-counter-line bg-counter-card">
         <div class="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] gap-2 border-b border-counter-paper bg-counter-cream px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-counter-muted">
           <div>Name</div>
           <div>Stock</div>
@@ -164,7 +165,7 @@
           >
             <div class="font-semibold text-counter-ink">{item.name}</div>
             <div class="font-mono text-counter-muted-2">{item.current_stock} {item.unit}</div>
-            <div class="font-mono text-counter-muted-2">${item.unit_cost.toFixed(2)}</div>
+            <div class="font-mono text-counter-muted-2">{money(item.unit_cost)}</div>
             <div class="font-mono text-counter-muted-2">{item.reorder_threshold} {item.unit}</div>
             <div class="font-mono text-counter-muted-2">{item.reorder_quantity} {item.unit}</div>
             <div class="flex justify-end gap-2 text-sm font-bold">
@@ -181,7 +182,7 @@
   </div>
 
   {#if formOpen}
-    <div class="flex w-[360px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-white p-5">
+    <div class="flex w-[360px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-counter-card p-5">
       <div class="mb-4 flex items-center justify-between">
         <div class="text-lg font-extrabold text-counter-ink">{editing ? 'Edit ingredient' : 'Add ingredient'}</div>
         <button class="text-sm font-bold text-counter-muted-2" on:click={() => (formOpen = false)}>Close</button>

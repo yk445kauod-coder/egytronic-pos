@@ -1,3 +1,4 @@
+import { money } from '$lib/money';
 // Registry driving the generic /admin/reports/[slug] page — each entry
 // describes how to fetch a report and reshape its (intentionally
 // domain-correct, not force-fit-uniform) API response into either a flat
@@ -394,7 +395,7 @@ export function getReport(slug: string): ReportEntry | undefined {
 
 export function formatValue(value: unknown, format?: Format): string {
   if (value === null || value === undefined) return '—';
-  if (format === 'currency' && typeof value === 'number') return `$${value.toFixed(2)}`;
+  if (format === 'currency' && typeof value === 'number') return `${money(value)}`;
   if (format === 'percent' && typeof value === 'number') return `${value.toFixed(1)}%`;
   if (format === 'number' && typeof value === 'number') return value.toLocaleString();
   return String(value);

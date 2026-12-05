@@ -108,7 +108,7 @@
 </script>
 
 <svelte:head>
-  <title>Kitchen · OpenEats</title>
+  <title>Kitchen · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-screen w-full flex-col overflow-hidden bg-kds-bg text-kds-text">
@@ -129,7 +129,7 @@
       {#each filters as f (f.key)}
         <button
           class="rounded-lg border px-3 py-2.5 text-sm font-bold {filter === f.key
-            ? 'border-transparent bg-white text-kds-bg'
+            ? 'border-transparent bg-counter-card text-kds-bg'
             : 'border-kds-border bg-kds-card-2 text-kds-muted'}"
           on:click={() => (filter = f.key)}
         >

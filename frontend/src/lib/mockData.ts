@@ -1,4 +1,4 @@
-// Demo/placeholder data for "El Camión" — a taco truck — used to render the
+// Demo/placeholder data for "Egytronic" — an Egyptian sample menu — used to render the
 // screens visually until the corresponding backend read endpoints exist
 // (today the API only has GET /api/health and POST /api/orders). Every
 // screen in this scaffold reads from this single module so swapping mock
@@ -28,29 +28,24 @@ export interface MockMenuItem {
 }
 
 export const MENU_ITEMS: MockMenuItem[] = [
-  { id: 1, name: 'Al Pastor', category: 'Tacos', retail_price: 3.75 },
-  { id: 2, name: 'Carnitas', category: 'Tacos', retail_price: 3.75 },
-  { id: 3, name: 'Barbacoa', category: 'Tacos', retail_price: 4.25 },
-  { id: 4, name: 'Pollo Asado', category: 'Tacos', retail_price: 3.5 },
-  { id: 5, name: 'Pescado', category: 'Tacos', retail_price: 4.5 },
-  { id: 6, name: 'Nopales', category: 'Tacos', retail_price: 3.25 },
-  { id: 7, name: 'Chorizo', category: 'Tacos', retail_price: 3.75 },
-  { id: 8, name: 'Veggie', category: 'Tacos', retail_price: 3.25 },
-  { id: 9, name: 'Al Pastor Burrito', category: 'Burritos', retail_price: 8.5 },
-  { id: 10, name: 'Carnitas Burrito', category: 'Burritos', retail_price: 8.5 },
-  { id: 11, name: 'Veggie Burrito', category: 'Burritos', retail_price: 7.75 },
-  { id: 12, name: 'Chips & Guac', category: 'Sides', retail_price: 5.5 },
-  { id: 13, name: 'Chips & Salsa', category: 'Sides', retail_price: 3.5 },
-  { id: 14, name: 'Elote', category: 'Sides', retail_price: 4.0 },
-  { id: 15, name: 'Horchata', category: 'Drinks', retail_price: 3.0 },
-  { id: 16, name: 'Jarritos', category: 'Drinks', retail_price: 2.5 },
-  { id: 17, name: 'Agua Fresca', category: 'Drinks', retail_price: 3.0 },
-  { id: 18, name: 'Salsa Verde', category: 'Salsas', retail_price: 0.75 },
-  { id: 19, name: 'Salsa Roja', category: 'Salsas', retail_price: 0.75 },
-  { id: 20, name: 'Pico de Gallo', category: 'Salsas', retail_price: 0.75 },
+  { id: 1, name: 'Koshary Regular', category: 'Mains', retail_price: 45 },
+  { id: 2, name: 'Koshary Large', category: 'Mains', retail_price: 60 },
+  { id: 3, name: 'Ful Medames', category: 'Mains', retail_price: 35 },
+  { id: 4, name: 'Taameya Sandwich', category: 'Sandwiches', retail_price: 30 },
+  { id: 5, name: 'Hawawshi', category: 'Sandwiches', retail_price: 55 },
+  { id: 6, name: 'Chicken Shawarma Sandwich', category: 'Sandwiches', retail_price: 60 },
+  { id: 7, name: 'Fries', category: 'Sides', retail_price: 25 },
+  { id: 8, name: 'Baba Ghanoush', category: 'Sides', retail_price: 30 },
+  { id: 9, name: 'Tahini Salad', category: 'Sides', retail_price: 20 },
+  { id: 10, name: 'Mango Juice', category: 'Drinks', retail_price: 35 },
+  { id: 11, name: 'Karkade', category: 'Drinks', retail_price: 25 },
+  { id: 12, name: 'Mint Lemonade', category: 'Drinks', retail_price: 30 },
+  { id: 13, name: 'Turkish Coffee', category: 'Drinks', retail_price: 20 },
+  { id: 14, name: 'Om Ali', category: 'Sweets', retail_price: 60 },
+  { id: 15, name: 'Basbousa', category: 'Sweets', retail_price: 35 },
 ];
 
-export const CATEGORIES = ['Tacos', 'Burritos', 'Sides', 'Drinks', 'Salsas'] as const;
+export const CATEGORIES = ['Mains', 'Sandwiches', 'Sides', 'Drinks', 'Sweets'] as const;
 
 export interface CartLine {
   menu_item_id: number;

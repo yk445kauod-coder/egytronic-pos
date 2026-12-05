@@ -103,7 +103,7 @@
 </script>
 
 <svelte:head>
-  <title>Vendors · Admin · OpenEats</title>
+  <title>Vendors · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-full">
@@ -120,7 +120,7 @@
     {#if loading}
       <div class="text-sm text-counter-muted">Loading…</div>
     {:else}
-      <div class="overflow-hidden rounded-2xl border border-counter-line bg-white">
+      <div class="overflow-hidden rounded-2xl border border-counter-line bg-counter-card">
         {#each vendors as v (v.id)}
           <div class="grid grid-cols-[2fr_1.5fr_1.5fr_1fr] items-center gap-2 border-b border-counter-paper px-5 py-3 text-[15px] last:border-b-0">
             <div class="font-semibold text-counter-ink">{v.name}</div>
@@ -140,7 +140,7 @@
   </div>
 
   {#if formOpen}
-    <div class="flex w-[360px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-white p-5">
+    <div class="flex w-[360px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-counter-card p-5">
       <div class="mb-4 flex items-center justify-between">
         <div class="text-lg font-extrabold text-counter-ink">{editing ? 'Edit vendor' : 'Add vendor'}</div>
         <button class="text-sm font-bold text-counter-muted-2" on:click={() => (formOpen = false)}>Close</button>

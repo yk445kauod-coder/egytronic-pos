@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import { onMount } from 'svelte';
   import { apiJson, apiFetch } from '$lib/api';
   import Button from '$lib/components/Button.svelte';
@@ -304,7 +305,7 @@
 </script>
 
 <svelte:head>
-  <title>Menu · Admin · OpenEats</title>
+  <title>Menu · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-full">
@@ -323,7 +324,7 @@
     </div>
 
     {#if taxCategoriesOpen}
-      <div class="mb-5 rounded-2xl border border-counter-line bg-white p-4">
+      <div class="mb-5 rounded-2xl border border-counter-line bg-counter-card p-4">
         <div class="mb-3 text-sm font-bold text-counter-ink">
           Tax category — drives the Daily Sales Summary's Food/Liquor/Wine/Beer split. "Uncategorized" items count separately, never folded into Food.
         </div>
@@ -338,8 +339,8 @@
                 {#each taxCategoryOptions as opt (opt.key)}
                   <button
                     class="h-8 rounded-md px-2.5 text-xs font-bold {cat.tax_category === opt.key
-                      ? 'bg-counter-ink text-white'
-                      : 'bg-white text-counter-muted-2'}"
+                      ? 'bg-counter-orange text-black'
+                      : 'bg-counter-card text-counter-muted-2'}"
                     on:click={() => setTaxCategory(cat, opt.key)}
                   >
                     {opt.label}
@@ -360,14 +361,14 @@
       <div class="text-sm text-counter-muted">Loading…</div>
     {:else}
       {#each grouped as group (group.cat)}
-        <div class="mb-5 overflow-hidden rounded-2xl border border-counter-line bg-white">
+        <div class="mb-5 overflow-hidden rounded-2xl border border-counter-line bg-counter-card">
           <div class="border-b border-counter-paper bg-counter-cream px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-counter-muted">
             {group.cat}
           </div>
           {#each group.rows as item (item.id)}
             <div class="grid grid-cols-[2fr_1fr_1fr] items-center gap-2 border-b border-counter-paper px-5 py-3 text-[15px] last:border-b-0">
               <div class="font-semibold text-counter-ink">{item.name}</div>
-              <div class="font-mono text-counter-muted-2">${item.retail_price.toFixed(2)}</div>
+              <div class="font-mono text-counter-muted-2">{money(item.retail_price)}</div>
               <div class="flex justify-end gap-2 text-sm font-bold">
                 <button class="text-counter-muted-2 hover:text-counter-ink" on:click={() => openEdit(item)}>Edit</button>
                 <button class="text-counter-muted-2 hover:text-counter-orange-dark" on:click={() => removeItem(item)}>Remove</button>
@@ -383,7 +384,7 @@
   </div>
 
   {#if formOpen}
-    <div class="flex w-[360px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-white p-5">
+    <div class="flex w-[360px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-counter-card p-5">
       <div class="mb-4 flex items-center justify-between">
         <div class="text-lg font-extrabold text-counter-ink">{editing ? 'Edit item' : 'Add item'}</div>
         <button class="text-sm font-bold text-counter-muted-2" on:click={() => (formOpen = false)}>Close</button>
@@ -428,7 +429,7 @@
         {#each stationOptions as opt (opt.key)}
           <button
             class="h-10 flex-1 rounded-lg text-sm font-bold {formStation === opt.key
-              ? 'bg-counter-ink text-white'
+              ? 'bg-counter-orange text-black'
               : 'bg-counter-paper text-counter-muted-2'}"
             on:click={() => (formStation = opt.key)}
           >
@@ -495,7 +496,7 @@
               on:keydown={(e) => e.key === 'Enter' && addOption()}
             />
             <button
-              class="h-10 flex-none rounded-lg bg-counter-ink px-4 text-sm font-bold text-white disabled:opacity-50"
+              class="h-10 flex-none rounded-lg bg-counter-orange px-4 text-sm font-bold text-black disabled:opacity-50"
               disabled={savingOption || !newOptionLabel.trim()}
               on:click={addOption}
             >
@@ -550,7 +551,7 @@
                 bind:value={newRecipeQuantity}
               />
               <button
-                class="h-10 flex-none rounded-lg bg-counter-ink px-4 text-sm font-bold text-white disabled:opacity-50"
+                class="h-10 flex-none rounded-lg bg-counter-orange px-4 text-sm font-bold text-black disabled:opacity-50"
                 disabled={savingRecipeLine || !newRecipeQuantity.trim()}
                 on:click={addRecipeLine}
               >

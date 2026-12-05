@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import { createEventDispatcher } from 'svelte';
   import type { MockMenuItem } from '$lib/mockData';
 
@@ -9,7 +10,7 @@
 </script>
 
 <button
-  class="overflow-hidden rounded-xl border bg-white text-left transition-transform transition-shadow active:scale-[0.98] {quantityInCart > 0
+  class="overflow-hidden rounded-xl border bg-counter-card text-left transition-transform transition-shadow active:scale-[0.98] {quantityInCart > 0
     ? 'border-[1.5px] border-counter-orange shadow-[0_4px_14px_rgba(239,90,38,0.14)]'
     : 'border-counter-line'}"
   on:click={() => dispatch('add', item)}
@@ -34,7 +35,7 @@
   <div class="p-3">
     <div class="text-[15px] font-bold leading-tight text-counter-ink">{item.name}</div>
     <div class="mt-1 font-mono text-[15px] font-bold tabular-nums text-counter-orange">
-      ${item.retail_price.toFixed(2)}
+      {money(item.retail_price)}
     </div>
   </div>
 </button>

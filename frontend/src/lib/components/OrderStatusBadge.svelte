@@ -8,7 +8,7 @@
     ordered: 'bg-counter-delivery text-white border-transparent',
     cooking: 'bg-[#FFF7E6] text-[#A16207] border-[#F0D99B]',
     ready: 'bg-[#E7F7EE] text-[#0F7A4F] border-[#A7E0C1]',
-    needs_bill: 'bg-counter-orange text-white border-transparent',
+    needs_bill: 'bg-counter-orange text-black border-transparent',
   };
 
   const labels: Record<TableStatus, string> = {

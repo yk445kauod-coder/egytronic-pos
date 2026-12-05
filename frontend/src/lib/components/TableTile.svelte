@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import { createEventDispatcher } from 'svelte';
   import type { MockTable } from '$lib/mockData';
 
@@ -26,7 +27,7 @@
   const dispatch = createEventDispatcher<{ select: MockTable }>();
 
   const statusFill: Record<string, string> = {
-    open: 'bg-white border-2 border-dashed border-counter-dashed',
+    open: 'bg-counter-card border-2 border-dashed border-counter-dashed',
     ordered: 'bg-counter-delivery shadow-[0_6px_16px_rgba(124,58,237,0.3)]',
     cooking: 'bg-counter-dinein shadow-[0_6px_16px_rgba(37,99,235,0.3)]',
     needs_bill: 'bg-counter-orange shadow-[0_6px_16px_rgba(239,90,38,0.3)]',
@@ -57,12 +58,12 @@
 
 {#if table.orderable === false}
   <button
-    class="flex flex-col items-center justify-center rounded bg-counter-ink px-2 transition-opacity {selected ? 'ring-[3px] ring-counter-ink ring-offset-2' : ''} {dimmed ? 'opacity-30' : ''}"
+    class="flex flex-col items-center justify-center rounded bg-counter-orange px-2 transition-opacity {selected ? 'ring-[3px] ring-counter-ink ring-offset-2' : ''} {dimmed ? 'opacity-30' : ''}"
     style="width: {tileWidth}px; height: {tileHeight}px;"
     on:click={() => dispatch('select', table)}
   >
     <div class="text-center font-mono text-[11px] font-bold tracking-[0.15em] text-[#E8DFCE]">
-      ◤ {table.id.toUpperCase()} ◢
+      {table.id.toUpperCase()}
     </div>
   </button>
 {:else}
@@ -93,7 +94,7 @@
     {:else}
       {#if !seatMatch}
         <div class="mt-1 font-mono text-[11px] {captionColor[table.status]}">{table.seats} · {table.minutesOpen} min</div>
-        <div class="mt-0.5 font-mono text-[13px] font-extrabold text-white">${table.total?.toFixed(2)}</div>
+        <div class="mt-0.5 font-mono text-[13px] font-extrabold text-white">{money(table.total ?? 0)}</div>
       {/if}
     {/if}
   </button>

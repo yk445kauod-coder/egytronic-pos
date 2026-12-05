@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { lang, toggleLang, tr } from '$lib/i18n';
+  import { money } from '$lib/money';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { MENU_ITEMS, CATEGORIES } from '$lib/mockData';
@@ -101,7 +103,7 @@
 
   const typeToggleActive: Record<OrderType, string> = {
     dine_in: 'bg-counter-dinein text-white',
-    to_go: 'bg-counter-orange text-white',
+    to_go: 'bg-counter-orange text-black',
     delivery: 'bg-counter-delivery text-white',
   };
   const typeLabel: Record<OrderType, string> = { dine_in: 'Dine In', to_go: 'To Go', delivery: 'Delivery' };
@@ -225,18 +227,19 @@
 </script>
 
 <svelte:head>
-  <title>Order · OpenEats</title>
+  <title>Order · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-screen flex-col overflow-hidden lg:flex-row">
   <!-- MAIN -->
   <div class="flex min-w-0 flex-1 flex-col">
     <!-- top bar -->
-    <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-white px-4 sm:px-5">
-      <div class="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-counter-orange text-lg font-black text-white">
-        O
+    <div class="flex h-16 flex-none items-center gap-4 border-b border-counter-line bg-counter-card px-4 sm:px-5 overflow-x-auto">
+      <div class="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-counter-orange text-lg font-black text-black">
+        E
       </div>
-      <div class="hidden text-[17px] font-extrabold text-counter-ink sm:block">El Camión</div>
+      <div class="hidden text-[17px] font-extrabold text-counter-ink sm:block">Egytronic</div>
+      <button class="h-9 rounded-lg border border-counter-line px-3 text-sm font-bold text-counter-ink" on:click={toggleLang}>{$lang === 'en' ? 'عربي' : 'EN'}</button>
 
       <div class="flex gap-1.5 rounded-xl bg-counter-tabs p-1.5">
         {#each enabledOrderTypes as t (t)}
@@ -311,23 +314,23 @@
   </div>
 
   <!-- CART: persistent side rail on wide/landscape screens -->
-  <div class="hidden lg:flex lg:w-[372px] lg:flex-none lg:flex-col lg:border-l lg:border-counter-line lg:bg-white">
+  <div class="hidden lg:flex lg:w-[372px] lg:flex-none lg:flex-col lg:border-l lg:border-counter-line lg:bg-counter-card">
     <CartPanel {cart} {orderType} {orderLabel} {sent} {sending} on:inc={(e) => inc(e.detail)} on:dec={(e) => dec(e.detail)} on:send={handleSend} on:clear={clearOrder} on:note={(e) => setNote(e.detail.id, e.detail.note)} />
   </div>
 
   <!-- CART: sticky summary bar on narrow/portrait screens -->
-  <div class="fixed inset-x-0 bottom-0 flex-none border-t border-counter-line bg-white p-4 lg:hidden">
+  <div class="fixed inset-x-0 bottom-0 flex-none border-t border-counter-line bg-counter-card p-4 lg:hidden">
     <div class="mb-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="flex h-[30px] w-[30px] items-center justify-center rounded-lg bg-counter-ink text-sm font-extrabold text-white">
+        <div class="flex h-[30px] w-[30px] items-center justify-center rounded-lg bg-counter-orange text-sm font-extrabold text-black">
           {itemCount}
         </div>
-        <div class="text-[15px] font-bold text-counter-ink">items in order</div>
+        <div class="text-[15px] font-bold text-counter-ink">{$tr('items in order')}</div>
       </div>
-      <div class="font-mono text-xl font-extrabold text-counter-ink">${total.toFixed(2)}</div>
+      <div class="font-mono text-xl font-extrabold text-counter-ink">{money(total)}</div>
     </div>
     <button
-      class="flex h-[60px] w-full items-center justify-center rounded-xl bg-counter-orange text-lg font-extrabold text-white shadow-[0_3px_0_#B23C14]"
+      class="flex h-[60px] w-full items-center justify-center rounded-xl bg-counter-orange text-lg font-extrabold text-black shadow-[0_3px_0_#CC5500]"
       on:click={() => (mobileCartOpen = true)}
     >
       Review &amp; Send →
@@ -343,7 +346,7 @@
       on:click|self={() => (mobileCartOpen = false)}
       on:keydown={(e) => e.key === 'Escape' && (mobileCartOpen = false)}
     >
-      <div class="mt-auto max-h-[85vh] rounded-t-2xl bg-white">
+      <div class="mt-auto max-h-[85vh] rounded-t-2xl bg-counter-card">
         <CartPanel {cart} {orderType} {orderLabel} {sent} {sending} on:inc={(e) => inc(e.detail)} on:dec={(e) => dec(e.detail)} on:send={handleSend} on:clear={clearOrder} on:note={(e) => setNote(e.detail.id, e.detail.note)} />
       </div>
     </div>
@@ -358,13 +361,13 @@
       on:click|self={() => (tablePickerOpen = false)}
       on:keydown={(e) => e.key === 'Escape' && (tablePickerOpen = false)}
     >
-      <div class="max-h-[85vh] max-w-[90vw] overflow-auto rounded-2xl bg-white p-6">
+      <div class="max-h-[85vh] max-w-[90vw] overflow-auto rounded-2xl bg-counter-card p-6">
         <div class="mb-4 flex items-center justify-between">
-          <div class="text-lg font-extrabold text-counter-ink">Select a table</div>
-          <button class="text-sm font-bold text-counter-muted-2" on:click={() => (tablePickerOpen = false)}>Close</button>
+          <div class="text-lg font-extrabold text-counter-ink">{$tr('Select a table')}</div>
+          <button class="text-sm font-bold text-counter-muted-2" on:click={() => (tablePickerOpen = false)}>{$tr('Close')}</button>
         </div>
         {#if tableOptions.length === 0}
-          <div class="px-2 py-6 text-sm text-counter-muted">No tables configured yet — add some in the admin panel.</div>
+          <div class="px-2 py-6 text-sm text-counter-muted">{$tr('No tables configured yet — add some in the admin panel.')}</div>
         {:else}
           <div
             class="relative overflow-hidden rounded-xl"

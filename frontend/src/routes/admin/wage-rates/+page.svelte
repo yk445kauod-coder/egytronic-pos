@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { money } from '$lib/money';
   import { onMount } from 'svelte';
   import { apiJson } from '$lib/api';
   import Button from '$lib/components/Button.svelte';
@@ -86,7 +87,7 @@
 </script>
 
 <svelte:head>
-  <title>Wage Rates · Admin · OpenEats</title>
+  <title>Wage Rates · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-full">
@@ -107,7 +108,7 @@
     {#if loading}
       <div class="text-sm text-counter-muted">Loading…</div>
     {:else}
-      <div class="overflow-hidden rounded-2xl border border-counter-line bg-white">
+      <div class="overflow-hidden rounded-2xl border border-counter-line bg-counter-card">
         <div class="grid grid-cols-[2fr_1fr_1fr] gap-2 border-b border-counter-paper px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-counter-muted">
           <div>Employee</div>
           <div>Rate</div>
@@ -116,7 +117,7 @@
         {#each rates as rate (rate.id)}
           <div class="grid grid-cols-[2fr_1fr_1fr] items-center gap-2 border-b border-counter-paper px-5 py-3 text-[15px] last:border-b-0">
             <div class="font-semibold text-counter-ink">{rate.user_name}</div>
-            <div class="font-mono text-counter-muted-2">${rate.hourly_rate.toFixed(2)}/hr</div>
+            <div class="font-mono text-counter-muted-2">{money(rate.hourly_rate)}/hr</div>
             <div class="font-mono text-sm text-counter-muted-2">{rate.effective_date}</div>
           </div>
         {/each}
@@ -128,7 +129,7 @@
   </div>
 
   {#if formOpen}
-    <div class="flex w-[360px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-white p-5">
+    <div class="flex w-[360px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-counter-card p-5">
       <div class="mb-4 flex items-center justify-between">
         <div class="text-lg font-extrabold text-counter-ink">Add rate</div>
         <button class="text-sm font-bold text-counter-muted-2" on:click={() => (formOpen = false)}>Close</button>

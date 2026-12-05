@@ -170,7 +170,7 @@
 </script>
 
 <svelte:head>
-  <title>Schedules · Admin · OpenEats</title>
+  <title>Schedules · Admin · Egytronic</title>
 </svelte:head>
 
 <div class="flex h-full">
@@ -181,14 +181,14 @@
     </div>
 
     <div class="mb-4 flex items-center gap-3">
-      <input type="date" class="h-10 rounded-lg border border-counter-line bg-white px-3 text-sm text-counter-ink" bind:value={rangeStart} on:change={load} />
+      <input type="date" class="h-10 rounded-lg border border-counter-line bg-counter-card px-3 text-sm text-counter-ink" bind:value={rangeStart} on:change={load} />
       <span class="text-sm text-counter-muted">to</span>
-      <input type="date" class="h-10 rounded-lg border border-counter-line bg-white px-3 text-sm text-counter-ink" bind:value={rangeEnd} on:change={load} />
+      <input type="date" class="h-10 rounded-lg border border-counter-line bg-counter-card px-3 text-sm text-counter-ink" bind:value={rangeEnd} on:change={load} />
 
       <div class="ml-auto flex gap-1.5 rounded-xl bg-counter-tabs p-1.5">
         {#each [{ key: 'calendar', label: 'Calendar' }, { key: 'list', label: 'List' }] as v (v.key)}
           <button
-            class="rounded-lg px-3.5 py-1.5 text-sm font-bold {viewMode === v.key ? 'bg-counter-ink text-white' : 'text-counter-muted-2'}"
+            class="rounded-lg px-3.5 py-1.5 text-sm font-bold {viewMode === v.key ? 'bg-counter-orange text-black' : 'text-counter-muted-2'}"
             on:click={() => (viewMode = v.key)}
           >
             {v.label}
@@ -207,7 +207,7 @@
       {#if days.length === 0}
         <div class="px-2 py-8 text-center text-sm text-counter-muted">Pick a date range to see the calendar.</div>
       {:else}
-        <div class="overflow-x-auto rounded-2xl border border-counter-line bg-white">
+        <div class="overflow-x-auto rounded-2xl border border-counter-line bg-counter-card">
           <div class="flex" style="min-width: {60 + days.length * 140}px;">
             <!-- hour gutter -->
             <div class="flex-none" style="width: 52px;">
@@ -254,7 +254,7 @@
         </div>
       {/if}
     {:else}
-      <div class="overflow-hidden rounded-2xl border border-counter-line bg-white">
+      <div class="overflow-hidden rounded-2xl border border-counter-line bg-counter-card">
         <div class="grid grid-cols-[1.5fr_1.5fr_1.5fr_1fr_auto] gap-2 border-b border-counter-paper px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-counter-muted">
           <div>Employee</div>
           <div>Starts</div>
@@ -279,7 +279,7 @@
   </div>
 
   {#if formOpen}
-    <div class="flex w-[360px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-white p-5">
+    <div class="flex w-[360px] flex-none flex-col overflow-y-auto border-l border-counter-line bg-counter-card p-5">
       <div class="mb-4 flex items-center justify-between">
         <div class="text-lg font-extrabold text-counter-ink">Add shift</div>
         <button class="text-sm font-bold text-counter-muted-2" on:click={() => (formOpen = false)}>Close</button>
