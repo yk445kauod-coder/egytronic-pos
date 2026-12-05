@@ -1,132 +1,44 @@
 # Egytronic POS
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=node.js&logoColor=white)
-![SvelteKit](https://img.shields.io/badge/Frontend-SvelteKit-FF3E00?logo=svelte&logoColor=white)
-![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
-![Docker](https://img.shields.io/badge/Deploy-Docker%20Compose-2496ED?logo=docker&logoColor=white)
+Point of sale for a shop or café. Works in Arabic (right to left) and English, on phones and desktops, and keeps working offline.
 
-Egytronic POS is a self-hosted restaurant point-of-sale system: order counter,
-kitchen display, table floor plan, checkout, time clock, and a sales dashboard.
-It runs on one machine behind Docker Compose, with no cloud dependency. Money
-is shown in Egyptian pounds (EGP) and the default tax rate is Egypt's 14% VAT.
+The web build has no server. Products, tables, staff, invoices, shifts and reports are stored in the browser (IndexedDB) as JSON. Nothing is sent anywhere.
 
-The project is adapted from the open-source OpenEats POS (MIT licence). See
-[NOTICE](NOTICE) for attribution.
+## What it does
 
-> Status: work in progress. Expect rough edges. There is no automated test
-> suite yet.
+- Sell from the product list, by search or barcode, with line and invoice discounts, tax, cash, card or split payment, change, and an 80 mm receipt.
+- Tables: open a tab, add or remove items, move a tab to another table, hand it to another waiter, merge two tabs, pay part of a bill.
+- Shifts: open with opening cash, close with the counted cash and the difference.
+- Invoice history with search and filters; refunds (per item, with a reason) and voids (with a reason, blocked after a refund).
+- Reports by day, item and payment method, with CSV export.
+- Staff with PIN login and two roles (admin, cashier/waiter). Login locks after 5 wrong PINs in 15 minutes.
+- Backup and restore: the admin screen saves every record on this device to a JSON file, and restores from such a file after a confirmation word. A restore replaces the data on the device. Keep backup files private: they hold the staff PIN codes in protected (hashed) form.
+- Offline: the app shell is cached by a service worker, so the till opens and sells without a network connection.
 
-## Screenshots
+## Run and test
 
-| Order counter | Floor plan | Dashboard |
-| --- | --- | --- |
-| ![Order counter](docs/screenshots/order-counter.png) | ![Floor plan](docs/screenshots/tables.png) | ![Dashboard](docs/screenshots/dashboard.png) |
-
-## Features
-
-- **Order counter**: category tabs, a running cart, dine-in table selection,
-  and to-go / delivery order types.
-- **Floor plan**: configurable tables and landmarks with live status (open,
-  ordered, cooking, ready, needs bill).
-- **Kitchen and bar displays**: ticket queue with status steps (new, cooking,
-  ready), optional auto-print of new tickets, and an order-ready alert on every
-  staff screen.
-- **Checkout**: cash, card, or split payment, quick-cash buttons, automatic
-  change, tips, and a printable receipt.
-- **Dashboard and reports**: sales, food cost, gross profit, margin per item,
-  labour cost, and order-efficiency reports.
-- **Admin panel**: staff accounts and roles, tables, menu, vendors, purchase
-  orders, inventory counts, schedules, wage rates, and settings (restaurant
-  name, tax rate, idle timeout, printer and display options).
-- **Time clock**: a PIN-based clock-in / clock-out kiosk page at `/punch`.
-- **Arabic support**: right-to-left layout for Arabic text, and an English /
-  Arabic switch on the main sign-in, order and checkout screens.
-
-## Tech stack
-
-- **Frontend**: SvelteKit, TypeScript, Tailwind CSS, served as a static build
-  behind nginx.
-- **Backend**: Node.js, Express, better-sqlite3 (single-file SQLite database),
-  JWT sign-in with a PIN.
-- **Deployment**: Docker Compose (`frontend` and `backend` services, with a
-  named volume for the database).
-
-## Quick start with Docker
-
-1. Copy the example environment file and fill in real values:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   Set `JWT_SECRET` (generate one with `openssl rand -hex 32`) and
-   `BOOTSTRAP_ADMIN_PIN` (4 to 6 digits). Never commit `.env`.
-
-2. Start the stack:
-
-   ```bash
-   docker compose up -d --build
-   ```
-
-3. Open the app at [http://localhost:8080](http://localhost:8080). The API
-   health check is at [http://localhost:3000/api/health](http://localhost:3000/api/health).
-
-4. Sign in with the bootstrap admin PIN, then change it from **Admin > Users**.
-
-## Running locally without Docker (development)
-
-Requires Node.js 20 or newer. `better-sqlite3` compiles a native module on
-install, so on Windows you need the Visual Studio C++ build tools.
-
-```bash
-cd backend && npm install && JWT_SECRET=<long-random-string> BOOTSTRAP_ADMIN_PIN=<4-6 digits> npm run dev
-cd frontend && npm install && npm run dev
+```
+npm install
+npm test            # unit tests, and the tests of the server code kept in src/
+npm run test:unit   # unit tests only (rules for money, invoices, tabs, access, backups)
+npm run e2e         # headless Chromium against public/ under /egytronic-pos/, no server
+npm run dev         # static preview on port 8787, at http://127.0.0.1:8787/egytronic-pos/
 ```
 
-The backend runs on port 3000 and the frontend on port 5173.
+The browser check uses the Chromium at `/usr/bin/chromium` (override with `CHROME_PATH`).
 
-## Configuration
+## Publish
 
-| Variable              | Description                                                         | Default  |
-| --------------------- | ------------------------------------------------------------------- | -------- |
-| `JWT_SECRET`          | Secret used to sign staff sign-in tokens. Required, no default.     | none     |
-| `TAX_RATE`            | First-boot tax rate seed. Change it later in Admin > Settings.      | `0.14`   |
-| `BOOTSTRAP_ADMIN_PIN` | PIN for the admin account created on first boot. Required.          | none     |
+The contents of `public/` are the site. The site is published under the `/egytronic-pos/` path. Copy `public/` as it is; every path in the app is relative, so it works under a subpath.
 
-## Known gaps
+## Server code (not used by the web build)
 
-- Most admin and report screens are in English only. The Arabic switch covers
-  the sign-in, order, cart and checkout labels.
-- No automated tests yet.
-- Kitchen auto-print needs a default printer on the kitchen or bar device.
+`src/worker.js`, `migrations/` and `wrangler.toml` are an earlier server version that synchronised the browser data to a shared database. The web build does not call it and never deploys it. The code is kept as code and its tests still run with `npm test`; `npm run loadtest` drives it.
 
-## Credits and licence
+## Layout
 
-Egytronic POS is adapted from OpenEats, an MIT-licensed restaurant POS. The
-original licence text is kept in [LICENSE](LICENSE). Attribution details are in
-[NOTICE](NOTICE).
-
----
-
-# مشروع Egytronic POS (بالعربي)
-
-Egytronic POS نظام نقاط بيع (POS) للمطاعم، يشتغل على جهاز واحد بـ Docker
-Compose من غير ما يحتاج سيرفر سحابي. العملة بالجنيه المصري (EGP)، ونسبة
-الضريبة الافتراضية 14% (ضريبة القيمة المضافة).
-
-**الميزات الأساسية:** شاشة الكاشير وإضافة الطلبات، شاشة المطبخ والبار، خريطة
-الترابيزات، الدفع (كاش / كارت / تقسيم الفاتورة)، تقارير المبيعات والتكلفة،
-إدارة الموظفين والجداول، وتسجيل الحضور والانصراف.
-
-**التشغيل بسرعة:**
-
-1. انسخ ملف `.env.example` لملف `.env` واملأ `JWT_SECRET` و`BOOTSTRAP_ADMIN_PIN`
-   (من 4 لـ 6 أرقام). ملف `.env` ما يترفعش على GitHub أبداً.
-2. شغّل `docker compose up -d --build`.
-3. افتح [http://localhost:8080](http://localhost:8080) وادخل بالرقم السري للأدمن، وغيّره فوراً من لوحة الإدارة.
-
-**ملحوظة:** المشروع لسه تحت التطوير. أغلب شاشات الإدارة والتقارير بالإنجليزي
-حالياً، وزر اللغة العربية بيغطي شاشات الدخول والطلب والدفع بس.
-
-**الترخيص:** MIT. المشروع مبني على OpenEats (MIT)، والتفاصيل في ملف [NOTICE](NOTICE).
+- `public/index.html`, `public/css/app.css`, `public/manifest.webmanifest`, `public/sw.js`: the shell.
+- `public/js/core/`: money, invoice, tabs, ids, auth (PIN hashing), access (login limits and staff rules), backup (file format and file name). Pure rules, shared with the tests.
+- `public/js/store.js`: local data in IndexedDB, setup, login, staff, backup export and import.
+- `public/js/app.js`: screens.
+- `tests/unit/`: unit tests. `tests/e2e/`: browser check. `tests/integration/`, `tests/load/`, `tests/support/api.js`, `tests/support/d1.js`, `tests/support/factory.js`: tests of the kept server code.
