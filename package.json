@@ -14,5 +14,8 @@
   "devDependencies": {
     "playwright-core": "^1.65.2"
   },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.5"
+  }
 }
