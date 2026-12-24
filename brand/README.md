@@ -23,7 +23,7 @@ it is the identity layer.
 
 ## Mark
 
-A cart reduced to a path and two wheels: retail in three primitives.
+Bespoke construction, drawn for this project only: A basket built from a barcode: retail, drawn from the receipt up.
 
 ## Rules
 
