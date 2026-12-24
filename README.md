@@ -1,5 +1,7 @@
 # Egytronic POS
 
+<p align="center"><img src="brand/banner.svg" alt="Egytronic POS - a POS that works offline" width="100%"></p>
+
 Point of sale for a shop or café. Works in Arabic (right to left) and English, on phones and desktops, and keeps working offline.
 
 The web build has no server. Products, tables, staff, invoices, shifts and reports are stored in the browser (IndexedDB) as JSON. Nothing is sent anywhere.

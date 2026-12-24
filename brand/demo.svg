@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Egytronic POS animated brand preview">
+  <rect width="640" height="360" rx="20" fill="#0b0f14"/>
+  <g opacity="0.12" stroke="#10b981" stroke-width="1">
+    <path d="M0 120 H640 M0 240 H640"/>
+  </g>
+  <g transform="translate(48 112) scale(1.05)">
+    <g>
+      <path d="M24 30 H36 L46 78 H92 L102 44 H40" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="52" cy="96" r="7" fill="#6ee7b7"/>
+    <circle cx="88" cy="96" r="7" fill="#6ee7b7"/>
+      <animateTransform attributeName="transform" type="translate" values="0 8; 0 0; 0 0; 0 8" dur="4s" repeatCount="indefinite" keyTimes="0;0.15;0.85;1" calcMode="spline" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.2 0.8 0.2 1"/>
+    </g>
+  </g>
+  <circle cx="112" cy="176" r="54" fill="none" stroke="#10b981" stroke-opacity="0.35">
+    <animate attributeName="r" values="54;70;54" dur="4s" repeatCount="indefinite"/>
+    <animate attributeName="stroke-opacity" values="0.35;0;0.35" dur="4s" repeatCount="indefinite"/>
+  </circle>
+  <text x="208" y="160" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="42" font-weight="700" fill="#f8fafc">Egytronic POS</text>
+  <text x="210" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#10b981">a POS that works offline</text>
+  <rect x="210" y="216" width="120" height="4" rx="2" fill="#10b981" opacity="0.8">
+    <animate attributeName="width" values="0;220;220;0" dur="4s" repeatCount="indefinite"/>
+  </rect>
+  <text x="210" y="262" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#94a3b8">Bilingual Arabic and English point of sale.</text>
+  <text x="210" y="284" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#94a3b8">Built for small shops, not for demos.</text>
+  <text x="592" y="334" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#475569">animated brand preview</text>
+</svg>

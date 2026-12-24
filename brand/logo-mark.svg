@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Egytronic POS">
+  <rect width="128" height="128" rx="26" fill="#0b0f14"/>
+  <path d="M24 30 H36 L46 78 H92 L102 44 H40" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="52" cy="96" r="7" fill="#6ee7b7"/>
+    <circle cx="88" cy="96" r="7" fill="#6ee7b7"/>
+</svg>
